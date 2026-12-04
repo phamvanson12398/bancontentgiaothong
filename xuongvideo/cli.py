@@ -79,6 +79,34 @@ def lenh_tai(cfg, a):
     print(f"Đã tải {d['da_tai']}, trùng {d['trung']}, gần giống (chờ bạn xem) {d['gan_giong']}, lỗi {d['loi']}")
 
 
+def lenh_phan_tich(cfg, a):
+    from .ai.chon import tao_ai
+    from .phan_tich import phan_tich_hang_doi
+
+    csdl, ct = _mo(cfg)
+    ct.kiem_tra()
+    ai = tao_ai(cfg, a.ai)
+    print(f"AI: {ai.ten} {ai.model}".strip())
+    d = phan_tich_hang_doi(csdl, cfg, ai, ct, a.so)
+    print(f"\nXong {d['xong']}, điểm thấp {d['diem_thap']}, loại {d['loai']}, lỗi {d['loi']}")
+
+
+def lenh_xem(cfg, a):
+    import json as _j
+
+    csdl, _ = _mo(cfg)
+    c = csdl.lay_clip(a.clip_id)
+    if not c:
+        print("Không có clip này")
+        return
+    print(f"[{c['id']}] {c['tieu_de']}\n{c['url']}\nTrạng thái: {c['trang_thai']} | nhãn {c['nhan']} {c['ly_do_nhan'] or ''} | vai {c['vai']} | điểm AI {c['diem_ai']}")
+    for tang in ("A", "B"):
+        kq = csdl.lay_phan_tich(c["id"], tang)
+        if kq:
+            print(f"\n--- Tầng {tang} ---")
+            print(_j.dumps(kq, ensure_ascii=False, indent=1))
+
+
 def lenh_may_chu(cfg, a):
     from .may_chu import tao_may_chu
 
@@ -155,6 +183,13 @@ def main(argv=None):
     m = sp.add_parser("may-chu", help="bật nút 'Gửi sang tool' cho trình duyệt")
     m.add_argument("--cong", type=int)
     m.set_defaults(f=lenh_may_chu)
+    pt = sp.add_parser("phan-tich", help="AI phân tích từng clip đã tải (mới trước)")
+    pt.add_argument("--so", type=int, help="phân tích tối đa bao nhiêu clip")
+    pt.add_argument("--ai", choices=["antigravity_cli", "claude_cli", "gia"], help="dùng AI khác cài đặt cho lần này")
+    pt.set_defaults(f=lenh_phan_tich)
+    x = sp.add_parser("xem", help="xem kết quả phân tích của một clip")
+    x.add_argument("clip_id", type=int)
+    x.set_defaults(f=lenh_xem)
     sp.add_parser("trang-thai", help="xem tình hình").set_defaults(f=lenh_trang_thai)
     for ten, f, h in (("tiep-tuc", lenh_tiep_tuc, "bấm Tiếp tục sau khi đã xử lý hết lượt"), ("thu-ai", lenh_thu_ai, "gọi thử AI")):
         x = sp.add_parser(ten, help=h)

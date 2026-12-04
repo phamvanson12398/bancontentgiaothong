@@ -35,3 +35,11 @@ tu_loai = ["gore", "graphic", "fatal", "dead body", "blood", "bodycam shooting"]
 
 [may_chu]
 cong = 8765                       # cổng của nút "Gửi sang tool"
+
+[phan_tich]
+diem_toi_thieu_tang_b = 6         # tầng A chấm từ 6/10 trở lên mới phân tích đầy đủ (tầng B)
+khung_moi_giay_hanh_dong = 3      # số khung/giây trong đoạn hành động
+giay_moi_khung_ngoai = 3          # ngoài đoạn hành động: 1 khung mỗi bấy nhiêu giây
+toi_da_khung_b = 36               # tối đa số khung gửi ở tầng B (ghép 4 khung/ảnh)
+whisper_model = "large-v3"        # máy yếu thì "small"
+whisper_thiet_bi = "auto"         # auto / cuda / cpu

@@ -1,6 +1,8 @@
 # Cài và chạy tool trên Windows
 
-Đang có: **giai đoạn 0 (khung) và 1 (nguồn clip)**: quét YouTube + Dailymotion, nút "Gửi sang tool", tải clip, nhận ra clip trùng, công tắc dừng khi AI hết lượt.
+Đang có:
+- **Giai đoạn 0–1:** quét YouTube + Dailymotion, nút "Gửi sang tool", tải clip, nhận ra clip trùng, công tắc dừng khi AI hết lượt.
+- **Giai đoạn 2:** AI phân tích từng clip (sàng lọc rồi phân tích đầy đủ), Whisper nghe lời thoại.
 
 Mọi lệnh dưới đây gõ trong **PowerShell**.
 
@@ -77,9 +79,9 @@ Clip tải về nằm ở `du_lieu\clip\<số>\video.mp4`.
 3. Kéo nút xanh **Gửi sang tool** lên thanh dấu trang (bấm Ctrl+Shift+B nếu chưa thấy thanh này).
 4. Khi xem một clip trên Reddit, TikTok, Instagram, Facebook hoặc X, bấm nút đó. Một cửa sổ nhỏ hiện "Đã thêm vào hàng đợi" rồi tự đóng.
 
-## 6. AI phân tích (cho giai đoạn 2)
+## 6. AI phân tích (giai đoạn 2)
 
-Chưa dùng tới ở giai đoạn này, nhưng nên cài sẵn một trong hai rồi gọi thử:
+Cài một trong hai AI, đăng nhập, rồi gọi thử:
 
 - **Claude:** `irm https://claude.ai/install.ps1 | iex`, sau đó gõ `claude` một lần để đăng nhập.
 - **Antigravity:** cài Antigravity, bật lệnh `agy`, chạy `agy` một lần để đăng nhập tài khoản Google.
@@ -89,11 +91,38 @@ python -m xuongvideo thu-ai --ai claude_cli
 python -m xuongvideo thu-ai --ai antigravity_cli
 ```
 
-Khi AI hết lượt, tool dừng mọi việc và hiện thông báo của Windows. Xử lý xong thì:
+Chọn AI mặc định trong `config.toml`, dòng `nha_cung_cap` ("antigravity_cli" hoặc "claude_cli").
+
+### Chạy phân tích
+
+```powershell
+python -m xuongvideo phan-tich --so 5
+python -m xuongvideo xem 12
+```
+
+- Lần đầu nên chạy `--so 5` để xem kết quả và số token trước khi chạy nhiều.
+- Tool làm từng clip một, clip mới đăng trước, hiện "Đang phân tích clip x/y".
+- Mỗi clip: AI xem 1 ảnh ghép 9 khung để chấm điểm (tầng A). Chỉ clip từ 6/10 điểm mới được xem kỹ (tầng B). Sửa ngưỡng ở `diem_toi_thieu_tang_b`.
+- Clip bị loại khi: không hợp vai nào, có máu me, không phải châu Âu/Mỹ. Clip điểm thấp được giữ lại (trạng thái `diem_thap`).
+- `xem <số clip>` in kết quả: diễn biến, lập luận mỗi bên, khung cắt, gợi ý hiệu ứng, điểm chưa chắc.
+- `trang-thai` cho biết số token AI đã dùng hôm nay.
+- Tắt giữa chừng rồi chạy lại: clip đã xong không phân tích lại.
+
+### Whisper (nghe lời thoại)
+
+- Lần đầu chạy sẽ tải model Whisper (large-v3 khoảng 3 GB), cần mạng.
+- Tool thử dùng card NVIDIA trước. Không dùng được thì tự chuyển sang CPU với model nhỏ (chậm hơn, kém chính xác hơn) và vẫn chạy tiếp.
+- Nếu thấy chậm hoặc trong `du_lieu\clip\<số>\loi_thoai.json` ghi "Whisper lỗi", gửi mình dòng đó để mình hướng dẫn cài thư viện GPU.
+
+### Khi AI hết lượt
+
+Tool dừng mọi việc và hiện thông báo của Windows. Xử lý xong (chờ có lượt, đổi tài khoản, hoặc đổi sang AI kia trong `config.toml`) thì:
 
 ```powershell
 python -m xuongvideo tiep-tuc
 ```
+
+Sau đó chạy lại `phan-tich`: tool làm tiếp đúng clip đang dở.
 
 ## 7. Báo lỗi
 

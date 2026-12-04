@@ -19,14 +19,19 @@ def tai_video(url: str, thu_muc: Path) -> tuple[Path, dict]:
         "outtmpl": str(thu_muc / "video.%(ext)s"),
         "writeinfojson": False,
     }
+    if "youtube.com" in url or "youtu.be" in url:
+        # Lấy bình luận để tìm lời kể của chính người đăng (hậu trường)
+        opts["getcomments"] = True
+        opts["extractor_args"] = {"youtube": {"max_comments": ["200"], "comment_sort": ["top"]}}
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=True)
     files = sorted(thu_muc.glob("video.*"))
     if not files:
         raise RuntimeError("Tải xong nhưng không thấy file video")
-    (thu_muc / "thong_tin.json").write_text(
-        json.dumps({k: info.get(k) for k in ("id", "title", "uploader", "description", "duration", "width", "height", "webpage_url")},
-                   ensure_ascii=False, indent=1), encoding="utf-8")
+    tt = {k: info.get(k) for k in ("id", "title", "uploader", "description", "duration", "width", "height", "webpage_url")}
+    tt["binh_luan_nguoi_dang"] = [c.get("text", "") for c in (info.get("comments") or []) if c.get("author_is_uploader")][:10]
+    tt["binh_luan_hang_dau"] = [c.get("text", "")[:300] for c in (info.get("comments") or [])[:5]]
+    (thu_muc / "thong_tin.json").write_text(json.dumps(tt, ensure_ascii=False, indent=1), encoding="utf-8")
     return files[0], info
 
 

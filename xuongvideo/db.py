@@ -12,6 +12,7 @@ DA_TAI = "da_tai"            # đã tải, chờ phân tích
 GAN_GIONG = "gan_giong"      # giống một clip cũ nhưng không chắc: chờ người dùng xem
 TRUNG = "trung"              # trùng clip đã có: bỏ qua
 LOAI = "loai"                # nhãn đỏ hoặc người dùng loại
+DIEM_THAP = "diem_thap"      # AI sàng lọc chấm thấp: giữ lại, chưa phân tích đầy đủ
 DA_PHAN_TICH = "da_phan_tich"
 DA_DUNG = "da_dung"          # đã nằm trong video đã xuất
 LOI = "loi"
@@ -60,6 +61,17 @@ CREATE TABLE IF NOT EXISTS nhat_ky (
   muc TEXT NOT NULL,
   noi_dung TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS phan_tich (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  clip_id INTEGER NOT NULL,
+  tang TEXT NOT NULL,
+  phien_ban TEXT NOT NULL,
+  nha_cung_cap TEXT,
+  model TEXT,
+  ket_qua TEXT NOT NULL,
+  luc TEXT NOT NULL,
+  UNIQUE (clip_id, tang, phien_ban)
+);
 CREATE TABLE IF NOT EXISTS luot_ai (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   luc TEXT NOT NULL,
@@ -84,6 +96,33 @@ class CSDL:
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
+        self._nang_cap()
+
+    def _nang_cap(self) -> None:
+        """Thêm cột mới cho cơ sở dữ liệu tạo từ bản cũ."""
+        co = {r[1] for r in self.conn.execute("PRAGMA table_info(clip)")}
+        for ten, kieu in (("vai", "INTEGER"), ("diem_ai", "REAL"), ("ghi_chu", "TEXT DEFAULT ''")):
+            if ten not in co:
+                self.conn.execute(f"ALTER TABLE clip ADD COLUMN {ten} {kieu}")
+        self.conn.commit()
+
+    # --- kết quả phân tích ---
+    def lay_phan_tich(self, clip_id: int, tang: str, phien_ban: str | None = None):
+        sql = "SELECT * FROM phan_tich WHERE clip_id=? AND tang=?"
+        ts = [clip_id, tang]
+        if phien_ban:
+            sql += " AND phien_ban=?"
+            ts.append(phien_ban)
+        r = self.conn.execute(sql + " ORDER BY id DESC LIMIT 1", ts).fetchone()
+        return json.loads(r["ket_qua"]) if r else None
+
+    def luu_phan_tich(self, clip_id: int, tang: str, phien_ban: str, ai_ten: str, model: str, ket_qua: dict) -> None:
+        self.conn.execute(
+            "INSERT INTO phan_tich (clip_id, tang, phien_ban, nha_cung_cap, model, ket_qua, luc) VALUES (?,?,?,?,?,?,?) "
+            "ON CONFLICT(clip_id, tang, phien_ban) DO UPDATE SET ket_qua=excluded.ket_qua, nha_cung_cap=excluded.nha_cung_cap, model=excluded.model, luc=excluded.luc",
+            (clip_id, tang, phien_ban, ai_ten, model, json.dumps(ket_qua, ensure_ascii=False), bay_gio()),
+        )
+        self.conn.commit()
 
     # --- nhật ký ---
     def ghi(self, muc: str, noi_dung: str) -> None:
