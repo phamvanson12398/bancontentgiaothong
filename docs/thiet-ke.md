@@ -152,6 +152,16 @@ Khung 1080×1920 (9:16), **nền trắng**:
   - Clip lỗi: thử lại tối đa 2 lần rồi đánh dấu lỗi, chuyển sang clip sau.
   - Hiện tiến độ: "Đang phân tích clip 3/40…".
 - **Trong video cũng vậy:** mỗi clip trọn vẹn từ câu móc → phân tích → câu hỏi cho người xem, rồi mới chuyển sang clip sau. Không xen kẽ các clip.
+- **Hết lượt Antigravity (hết token / hạn mức): báo và dừng tất cả.**
+  - Nhận biết: lệnh `agy` báo lỗi hạn mức (mẫu câu lỗi như "quota", "rate limit", "429", "RESOURCE_EXHAUSTED"; danh sách mẫu để trong file cài đặt, sửa được).
+  - Dừng ngay **mọi hoạt động** của tool: hàng đợi phân tích, đọc giọng, dựng video. Không tự chuyển sang Gemini.
+  - Clip đang làm dở không bị tính là lỗi, không trừ lượt thử lại; trạng thái được lưu để làm tiếp đúng chỗ.
+  - Báo cho người dùng:
+    - dải đỏ trên mọi màn hình;
+    - thông báo hệ thống của máy, kèm âm báo;
+    - ghi giờ dừng và clip đang dở.
+  - Người dùng xử lý xong bấm **"Tiếp tục"**: tool gọi thử một lệnh nhỏ, được thì chạy tiếp từ chỗ dừng, vẫn hết lượt thì báo lại.
+  - Nút "Chuyển sang Gemini API" chỉ hiện khi đã có key, và chỉ chạy khi người dùng tự bấm.
 - Cần kiểm tra khi code:
   - CLI có nhận file video trực tiếp không (mặc định gửi khung hình);
   - giới hạn lượt dùng của tài khoản;
