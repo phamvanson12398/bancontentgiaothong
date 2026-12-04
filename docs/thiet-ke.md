@@ -93,8 +93,57 @@ Tạo sẵn một lần bằng AI mô tả, chốt thành hồ sơ giọng:
 - Whisper kiểm tra từng câu. Câu sai lệch nhiều thì tự đọc lại (tối đa 3 lần), rồi mới báo người dùng.
 - Chuẩn hóa âm lượng cho TikTok, tự hạ nhạc nền khi có lời dẫn, giữ tiếng gốc ở đoạn kịch bản yêu cầu.
 
-## 4. Chưa chốt
+## 4. Bố cục video (đã chốt)
 
-- Phần hình ảnh và hiệu ứng: kiểu phụ đề, khoanh đỏ, phóng to, làm mờ mặt và biển số, font chữ.
+![Bố cục mẫu](img/bocuc_mau.png)
+
+Khung 1080×1920 (9:16), **nền trắng**:
+
+| Vùng | Vị trí (px) | Nội dung |
+|---|---|---|
+| Khoảng trống trên | 0–140 | Để trống (thanh trạng thái, tab TikTok đè lên) |
+| **Tiêu đề** | ~140–420 | 2 dòng tiếng Hàn, font đậm (Black Han Sans), **có màu nhấn** |
+| **Video** | 470–1550 | Video gốc 16:9 → **cắt giữa thành 1:1** → 1080×1080 |
+| Ghi nguồn | ~1590 | Chữ xám nhỏ: "영상 출처: …" |
+| Vùng TikTok che | 1540–1920 | Caption, tên kênh: không đặt chữ quan trọng |
+
+### Tiêu đề
+
+- AI viết theo nội dung video, 2 dòng, mỗi dòng ≤ khoảng 12 chữ Hàn.
+- Màu nhấn theo từ khóa:
+  - dòng 1 màu đỏ;
+  - dòng 2 màu vàng viền đen dày;
+  - từ khóa chính đổi màu (đỏ hoặc cam).
+- Cố định suốt video (như video mẫu).
+
+### Video 1:1
+
+- Mặc định **cắt chính giữa** khung 16:9.
+- Lưu ý: cắt 1:1 bỏ mất khoảng 44% chiều ngang, nên vật quan trọng ở mép có thể bị mất. Trong ảnh mẫu, sợi dây câu nằm ngoài khung cắt, nên vòng khoanh đỏ bị trống. Tool sẽ:
+  - để AI kiểm tra khoảnh khắc chính có nằm trong khung cắt không;
+  - nếu không, **dịch khung cắt sang trái hoặc phải** (lia mượt) chỉ ở đoạn đó.
+
+### Phụ đề (giống video mẫu)
+
+| Loại | Kiểu |
+|---|---|
+| Lời dẫn | Chữ trắng đậm trên hộp đen, từ khóa màu vàng, nằm phía dưới bên trong video |
+| Lời thoại gốc (nếu giữ tiếng gốc) | Chữ vàng to viền đen |
+| Bóng thoại nhân vật | Bóng đen bo góc, viền màu theo bên, nhãn tên màu (낚시꾼, 블박차…) |
+| Clip hài | Nhãn tên màu + chú thích **hành động**, chữ đỏ nghiêng để nhấn |
+| Tiếng động | Chữ to kiểu "빠~앙" |
+
+- Mọi chữ tránh **cột phải khoảng 150px** (nút TikTok) và **vùng dưới 1540px**.
+- Font: Black Han Sans (tiêu đề), Noto Sans KR đậm (phụ đề, bóng thoại). Cả hai đều có giấy phép OFL, dùng thương mại được.
+
+## 5. Công cụ phát triển
+
+- Tool được xây dựng hoàn toàn bằng **Google Antigravity** (IDE có AI agent).
+- Tài liệu này là bản yêu cầu để đưa cho agent trong Antigravity.
+
+## 6. Chưa chốt
+
+- Hiệu ứng: khoanh đỏ, phóng to, dừng hình, tua lại, làm mờ mặt và biển số.
+- AI phân tích video lúc chạy tool dùng Gemini API hay Claude API.
 - Cách kiếm tiền và tài khoản TikTok: tự đăng hay bán video cho chủ kênh Hàn (liên quan điều kiện cư trú của quỹ thưởng TikTok).
 - Giao diện tool: dòng lệnh hay trang web nhỏ.
