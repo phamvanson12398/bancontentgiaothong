@@ -119,7 +119,7 @@ Khung 1080×1920 (9:16), **nền trắng**:
 ### Video 1:1
 
 - Mặc định **cắt chính giữa** khung 16:9.
-- Lưu ý: cắt 1:1 bỏ mất khoảng 44% chiều ngang, nên vật quan trọng ở mép có thể bị mất. Trong ảnh mẫu, sợi dây câu nằm ngoài khung cắt, nên vòng khoanh đỏ bị trống. Tool sẽ:
+- Lưu ý: cắt 1:1 bỏ mất khoảng 44% chiều ngang, nên vật quan trọng ở mép có thể bị mất. (Vòng khoanh đỏ trong ảnh mẫu chỉ đặt để minh họa vị trí.) Tool sẽ:
   - để AI kiểm tra khoảnh khắc chính có nằm trong khung cắt không;
   - nếu không, **dịch khung cắt sang trái hoặc phải** (lia mượt) chỉ ở đoạn đó.
 
