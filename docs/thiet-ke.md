@@ -158,12 +158,23 @@ Khung 1080×1920 (9:16), **nền trắng**:
 - Mọi chữ tránh **cột phải khoảng 150px** (nút TikTok) và **vùng dưới 1540px**.
 - Font: Black Han Sans (tiêu đề), Noto Sans KR đậm (phụ đề, bóng thoại). Cả hai đều có giấy phép OFL, dùng thương mại được.
 
-## 5. AI phân tích video: Antigravity
+## 5. AI phân tích video: chọn Antigravity hoặc Claude
 
-- Code tool do Claude viết. **AI mà tool gọi để phân tích video là Google Antigravity.**
-- Cách gọi: **Antigravity CLI** (`agy`), chế độ headless `agy -p "..."`. Đăng nhập tài khoản Google một lần trên máy người dùng; hoặc dùng `GEMINI_API_KEY`.
-- Dự phòng: Antigravity SDK (Python) hoặc Gemini API trực tiếp.
-- Tool có lớp `ai_provider` đổi được bằng cài đặt: `antigravity_cli` (mặc định) / `gemini_api`.
+- Code tool do Claude viết. **AI mà tool gọi để phân tích video: người dùng chọn 1 trong 2**, trong màn Cài đặt:
+
+  | Lựa chọn | Lệnh gọi | Đăng nhập |
+  |---|---|---|
+  | **Antigravity** (`ai_provider = antigravity_cli`) | `agy -p "..."` (headless) | Tài khoản Google một lần trên máy, hoặc `GEMINI_API_KEY` |
+  | **Claude** (`ai_provider = claude_cli`) | Claude Code CLI: `claude -p "..." --output-format json` | Tài khoản Claude (gói Pro/Max) một lần bằng lệnh `claude`, hoặc `ANTHROPIC_API_KEY` |
+
+- Hai AI dùng chung một đầu vào, một mẫu JSON đầu ra và một bước kiểm tra, nên đổi AI không phải sửa phần nào khác của tool.
+- Với Claude CLI:
+  - khung hình lưu thành file ảnh trong thư mục clip, lời nhắc ghi đường dẫn để Claude tự mở bằng công cụ Read;
+  - chỉ cho phép công cụ đọc file (`--allowedTools Read`), không cho chạy lệnh hay sửa file;
+  - chọn được model trong Cài đặt (`--model`);
+  - lấy phần `result` trong JSON trả về, rồi kiểm tra theo mẫu như với `agy`.
+- Màn Cài đặt có nút **"Kiểm tra"** cho từng AI: gọi thử một lệnh nhỏ, báo đã đăng nhập chưa.
+- Đổi AI giữa chừng: clip đã phân tích giữ nguyên kết quả, clip sau dùng AI mới. Mỗi kết quả ghi lại AI và model đã dùng.
 - Đầu vào gửi cho AI: khung hình (2–4 khung/giây ở đoạn hành động), lời thoại từ Whisper, tiêu đề, mô tả và bình luận của người đăng.
 - Đầu ra: JSON theo mẫu cố định, tool kiểm tra trước khi dùng. Gồm:
   - diễn biến, khoảnh khắc chính, điểm vai 1/2/3;
@@ -177,16 +188,19 @@ Khung 1080×1920 (9:16), **nền trắng**:
   - Clip lỗi: thử lại tối đa 2 lần rồi đánh dấu lỗi, chuyển sang clip sau.
   - Hiện tiến độ: "Đang phân tích clip 3/40…".
 - **Trong video cũng vậy:** mỗi clip trọn vẹn từ câu móc → phân tích → câu hỏi cho người xem, rồi mới chuyển sang clip sau. Không xen kẽ các clip.
-- **Hết lượt Antigravity (hết token / hạn mức): báo và dừng tất cả.**
-  - Nhận biết: lệnh `agy` báo lỗi hạn mức (mẫu câu lỗi như "quota", "rate limit", "429", "RESOURCE_EXHAUSTED"; danh sách mẫu để trong file cài đặt, sửa được).
-  - Dừng ngay **mọi hoạt động** của tool: hàng đợi phân tích, đọc giọng, dựng video. Không tự chuyển sang Gemini.
+- **Hết lượt AI đang dùng (hết token / hạn mức): báo và dừng tất cả.** Áp dụng cho cả Antigravity và Claude.
+  - Nhận biết qua mẫu câu lỗi, danh sách để trong file cài đặt, sửa được:
+    - `agy`: "quota", "rate limit", "429", "RESOURCE_EXHAUSTED";
+    - `claude`: "usage limit", "rate_limit_error", "429", "credit balance is too low". Nếu lỗi có ghi giờ được dùng lại thì hiện giờ đó.
+  - Lỗi "overloaded" (máy chủ bận) không phải hết lượt: chờ rồi thử lại như lỗi thường.
+  - Dừng ngay **mọi hoạt động** của tool: hàng đợi phân tích, đọc giọng, dựng video. Không tự chuyển sang AI kia.
   - Clip đang làm dở không bị tính là lỗi, không trừ lượt thử lại; trạng thái được lưu để làm tiếp đúng chỗ.
   - Báo cho người dùng:
     - dải đỏ trên mọi màn hình;
     - thông báo hệ thống của máy, kèm âm báo;
     - ghi giờ dừng và clip đang dở.
   - Người dùng xử lý xong bấm **"Tiếp tục"**: tool gọi thử một lệnh nhỏ, được thì chạy tiếp từ chỗ dừng, vẫn hết lượt thì báo lại.
-  - Nút "Chuyển sang Gemini API" chỉ hiện khi đã có key, và chỉ chạy khi người dùng tự bấm.
+  - Nút "Chuyển sang Claude" (hoặc "Chuyển sang Antigravity") chỉ hiện khi AI kia đã đăng nhập, và chỉ chạy khi người dùng tự bấm.
 - Cần kiểm tra khi code:
   - CLI có nhận file video trực tiếp không (mặc định gửi khung hình);
   - giới hạn lượt dùng của tài khoản;
@@ -208,7 +222,7 @@ Khung 1080×1920 (9:16), **nền trắng**:
 
 Cách tool đặt hiệu ứng:
 
-- Antigravity ghi trong kịch bản dựng: hiệu ứng gì, giây nào, nhắm vào vật nào (mô tả + khung ước lượng ở một khung hình).
+- AI phân tích ghi trong kịch bản dựng: hiệu ứng gì, giây nào, nhắm vào vật nào (mô tả + khung ước lượng ở một khung hình).
 - Tool dùng mô hình nhận diện (YOLO) để bắt đúng vật, rồi bộ bám theo để vòng khoanh và vùng mờ đi theo vật.
 - Tọa độ tính theo khung đã cắt 1:1.
 - Mật độ mỗi clip:
