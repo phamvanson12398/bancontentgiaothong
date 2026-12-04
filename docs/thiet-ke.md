@@ -25,12 +25,9 @@ Có câu nối giữa các clip, do AI viết sau khi biết đủ 3 clip.
 - Tự quét: Reddit (r/IdiotsInCars, r/dashcam, r/roadrage, r/drivingUK, r/instantkarma, r/WinStupidPrizes, r/CarsBeingJerks), YouTube (từ khóa tiếng Anh, Đức, Ba Lan, Ý…, ưu tiên video mới).
 - Dán link tay: TikTok, Instagram, Facebook.
 - Hậu trường lấy từ tiêu đề, mô tả, bình luận của chính người đăng, và tin báo về vụ đó.
-- Tự loại hoặc gắn nhãn đỏ:
-  - clip có hình mờ ViralHog, Newsflare, Jukin, Storyful, Caters;
-  - logo đài truyền hình, cảnh trực thăng của đài;
-  - clip từ kênh Hàn;
-  - cảnh máu me.
-- Nhãn rủi ro: xanh (đã xin phép hoặc mua quyền), vàng (người thường), đỏ (loại).
+- Clip có hình mờ ViralHog, Newsflare, Jukin, Storyful, Caters, logo đài truyền hình, cảnh trực thăng của đài: **không loại**, gắn nhãn cam "có chủ bản quyền" để người dùng biết.
+- Tự loại (nhãn đỏ): clip từ kênh Hàn, cảnh máu me.
+- Nhãn rủi ro: xanh (đã xin phép hoặc mua quyền), vàng (người thường), cam (có chủ bản quyền, vẫn dùng được), đỏ (loại).
 - Lưu thông tin người đăng, có mẫu tin nhắn xin phép bằng tiếng Anh.
 
 ## 3. Âm thanh (đã chốt)
