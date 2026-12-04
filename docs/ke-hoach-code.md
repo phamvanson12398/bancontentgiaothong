@@ -54,7 +54,7 @@ tool/
   app/
     db.py                  SQLite: clip, phan_tich, bo_ba, kich_ban, cau, giong, video, moc_quet
     pause.py               công tắc dừng chung: mọi bước hỏi trước khi làm
-    sources/               reddit.py, youtube.py, manual.py, dedupe.py (mã gốc + phash)
+    sources/               youtube.py, dailymotion.py, manual.py (link gửi tay + nút trình duyệt), reddit.py (chỉ chỗ cắm, tắt sẵn), dedupe.py (mã gốc + phash)
     media/                 download.py (yt-dlp), frames.py (cắt cảnh, ảnh lưới), whisper.py
     ai/
       base.py              giao diện chung: analyze(prompt, images) -> JSON
@@ -80,7 +80,7 @@ Mỗi giai đoạn chạy được bằng dòng lệnh và có kết quả xem �
 | GĐ | Làm gì | Xong khi |
 |---|---|---|
 | **0. Khung** | Cấu trúc thư mục, `config.toml`, SQLite, công tắc dừng, lớp AI chung + AI giả, nhận biết hết lượt | Chạy thử cả chuỗi với AI giả; giả lập lỗi hết lượt thì mọi bước dừng, bấm tiếp tục thì chạy tiếp đúng chỗ |
-| **1. Nguồn** | Quét Reddit và YouTube (toàn thời gian, mới trước, 2 mốc mỗi nguồn), dán link tay, tải bằng yt-dlp, tìm trùng, gắn nhãn | Quét 2 lần liền: lần 2 chỉ lấy clip mới, bỏ qua clip đã có |
+| **1. Nguồn** | Quét YouTube và Dailymotion (toàn thời gian, mới trước, 2 mốc mỗi nguồn), nút "Gửi sang tool" và dán link tay, tải bằng yt-dlp, tìm trùng, gắn nhãn | Quét 2 lần liền: lần 2 chỉ lấy clip mới, bỏ qua clip đã có |
 | **2. Phân tích** | Cắt khung hình, ảnh lưới, Whisper, tầng A và B, gọi `agy` và `claude`, chạy từng clip một | Phân tích 10 clip thật; ghi số token mỗi clip; tắt giữa chừng rồi chạy lại không phân tích lại clip đã xong |
 | **3. Bộ 3 + kịch bản** | Ghép bộ 3, tầng C, kiểm tra luật (không kết luận ai sai, bóng thoại có căn cứ, chữ số viết bằng Hangul) | Ra 1 kịch bản đủ 3 clip, đọc được bản dịch tiếng Việt |
 | **4. Giọng** | OmniVoice: tạo giọng dẫn và dàn diễn viên, đọc từng câu, Whisper đối chiếu, chỉnh tốc độ | Đọc xong 1 kịch bản, mỗi câu khớp chữ |
@@ -105,7 +105,7 @@ Phần chạy trên GPU (OmniVoice, Whisper bản lớn, YOLO) phải thử trê
 - [ ] Hệ điều hành của máy có card NVIDIA (Windows hay Linux)
 - [ ] Python 3.11, FFmpeg, driver NVIDIA và CUDA
 - [ ] `agy` và/hoặc `claude` đã cài và đăng nhập
-- [ ] Ứng dụng Reddit API (client id, secret) và key YouTube Data API
+- [ ] Key YouTube Data API (miễn phí, tạo trong Google Cloud Console). Dailymotion không cần key cho tìm kiếm công khai
 - [ ] OmniVoice chạy được trên máy (mình sẽ viết hướng dẫn cài ở GĐ 4)
 
-Giai đoạn 0 và 1 có thể bắt đầu ngay, chưa cần mấy thứ trên ngoại trừ key Reddit và YouTube.
+Giai đoạn 0 và 1 có thể bắt đầu ngay, chưa cần mấy thứ trên ngoại trừ key YouTube.

@@ -22,8 +22,14 @@ Có câu nối giữa các clip, do AI viết sau khi biết đủ 3 clip.
 ## 2. Nguồn video (đã chốt)
 
 - **Chỉ lấy từ châu Âu và Mỹ.**
-- Tự quét: Reddit (r/IdiotsInCars, r/dashcam, r/roadrage, r/drivingUK, r/instantkarma, r/WinStupidPrizes, r/CarsBeingJerks), YouTube (từ khóa tiếng Anh, Đức, Ba Lan, Ý…, ưu tiên video mới).
-- Dán link tay: TikTok, Instagram, Facebook.
+- **Tự quét (có API chính thức, miễn phí):**
+  - **YouTube** (nguồn chính): YouTube Data API, key miễn phí, khoảng 10.000 điểm/ngày (một lần tìm = 100 điểm). Từ khóa tiếng Anh, Đức, Ba Lan, Ý, Pháp…
+  - **Dailymotion** (nguồn phụ): API tìm kiếm công khai, nhiều clip camera hành trình châu Âu (Pháp, Đức, Ba Lan). Cùng bộ từ khóa, lọc theo độ dài và ngôn ngữ.
+- **Gửi link tay** (nút "Gửi sang tool" trên trình duyệt, hoặc dán link): Reddit, TikTok, Instagram, Facebook, X.
+  - Reddit không tự quét: API Reddit giờ phải được duyệt và không miễn phí cho việc thương mại; dùng trình duyệt tự động thì trái điều khoản Reddit, dễ bị khóa. Code vẫn chừa sẵn chỗ cắm Reddit API nếu sau này xin được key.
+  - Gợi ý nơi lướt Reddit: r/IdiotsInCars, r/dashcam, r/roadrage, r/drivingUK, r/instantkarma, r/WinStupidPrizes, r/CarsBeingJerks.
+  - Tool tự tải bằng yt-dlp, đọc tiêu đề và lời kể của người đăng, kiểm tra trùng, xếp vào hàng đợi như clip tự quét.
+- Nguồn mua bản quyền khi cần (nhãn xanh): Newsflare, ViralHog, Storyful, Jukin; có ô dán link hoặc tải file lên.
 - Hậu trường lấy từ tiêu đề, mô tả, bình luận của chính người đăng, và tin báo về vụ đó.
 - Clip có hình mờ ViralHog, Newsflare, Jukin, Storyful, Caters, logo đài truyền hình, cảnh trực thăng của đài: **không loại**, gắn nhãn cam "có chủ bản quyền" để người dùng biết.
 - Tự loại (nhãn đỏ): clip từ kênh Hàn, cảnh máu me.
@@ -36,7 +42,7 @@ Có câu nối giữa các clip, do AI viết sau khi biết đủ 3 clip.
 - **Ưu tiên mới:** mỗi lần quét đi từ mới nhất về cũ dần.
   - Lần đầu: lấy clip mới nhất trước, rồi lùi dần về quá khứ.
   - Các lần sau: lấy phần mới đăng kể từ lần quét trước, rồi quét tiếp phần cũ từ mốc đã dừng.
-  - Mỗi nguồn (subreddit, từ khóa YouTube) lưu 2 mốc: "mới nhất đã thấy" và "cũ nhất đã quét tới".
+  - Mỗi nguồn (từng từ khóa trên YouTube và Dailymotion) lưu 2 mốc: "mới nhất đã thấy" và "cũ nhất đã quét tới".
   - Hàng đợi phân tích xếp theo ngày đăng, mới trước.
 - **Bỏ qua clip đã làm.** Mỗi clip có một trạng thái lưu vĩnh viễn trong cơ sở dữ liệu:
 
@@ -48,12 +54,12 @@ Có câu nối giữa các clip, do AI viết sau khi biết đủ 3 clip.
   | Mới | Tải về, đưa vào hàng đợi |
 
 - **Nhận ra clip trùng**, kể cả khi cùng một clip được đăng lại ở nơi khác:
-  1. Mã gốc của nền tảng (mã bài Reddit, mã video YouTube) và đường link đã chuẩn hóa.
+  1. Mã gốc của nền tảng (mã video YouTube, mã video Dailymotion, mã bài Reddit) và đường link đã chuẩn hóa.
   2. Link YouTube hoặc Streamable nằm trong bài Reddit: coi là cùng một clip.
   3. Dấu vân tay hình ảnh: so vài khung hình (perceptual hash) và độ dài. Giống nhau thì coi là trùng clip đã làm, kể cả khi bị cắt, đổi kích thước hoặc thêm logo.
   4. Trường hợp "gần giống" thì không tự bỏ, mà hiện cho người dùng xem hai clip cạnh nhau để quyết.
 - Clip trùng mà bản mới nét hơn hoặc có thêm lời kể của người đăng: chỉ ghi thêm vào clip cũ, không tạo clip mới.
-- Giới hạn cần biết khi code: Reddit chỉ trả tối đa khoảng 1.000 bài mỗi danh sách, nên phần cũ quét bằng tìm kiếm theo từ khóa trong từng subreddit; YouTube có hạn mức API mỗi ngày, hết thì dừng quét YouTube và báo, các phần khác vẫn chạy.
+- Giới hạn cần biết khi code: YouTube có hạn mức API mỗi ngày, hết thì dừng quét YouTube và báo, các nguồn khác vẫn chạy; ngày hôm sau quét tiếp từ mốc đã dừng. Dailymotion giới hạn số lượt gọi, tool quét chậm vừa phải và chờ khi bị báo quá nhanh.
 
 ## 3. Âm thanh (đã chốt)
 
