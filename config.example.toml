@@ -1,0 +1,37 @@
+# Sao chép file này thành config.toml rồi sửa.
+
+[chung]
+thu_muc_du_lieu = "du_lieu"      # nơi lưu clip, cơ sở dữ liệu, kết quả
+
+[ai]
+nha_cung_cap = "antigravity_cli"  # "antigravity_cli" hoặc "claude_cli" (hoặc "gia" để thử không tốn token)
+claude_model = "opus"             # opus hoặc sonnet
+so_lan_thu_lai = 2
+thoi_gian_cho_giay = 600          # mỗi lần gọi AI tối đa bao lâu
+
+[ai.mau_loi_het_luot]
+agy = ["quota", "rate limit", "429", "RESOURCE_EXHAUSTED"]
+claude = ["usage limit", "rate_limit_error", "429", "credit balance is too low"]
+
+[nguon]
+do_dai_toi_thieu = 10             # giây
+do_dai_toi_da = 180
+so_trang_cu_moi_lan = 3           # mỗi lần quét, lùi về quá khứ tối đa bấy nhiêu trang cho mỗi từ khóa
+
+[nguon.youtube]
+bat = true
+api_key = ""                      # key YouTube Data API v3
+tu_khoa = ["dashcam fail", "road rage dashcam", "instant karma driver", "bad drivers usa", "Autofahrer Dashcam", "wideorejestrator", "incidente dashcam"]
+
+[nguon.dailymotion]
+bat = true
+tu_khoa = ["dashcam accident", "road rage", "accident caméra embarquée", "Dashcam Unfall"]
+
+[nhan]
+# Chủ bản quyền: thấy tên này trong kênh / tiêu đề / mô tả thì gắn nhãn cam (vẫn dùng, không che logo).
+chu_ban_quyen = ["viralhog", "newsflare", "jukin", "storyful", "caters", "fox news", "cnn", "nbc", "abc news", "cbs", "bbc", "sky news", "itv", "rtl", "tvn24"]
+# Thấy những từ này thì gắn nhãn đỏ (loại).
+tu_loai = ["gore", "graphic", "fatal", "dead body", "blood", "bodycam shooting"]
+
+[may_chu]
+cong = 8765                       # cổng của nút "Gửi sang tool"

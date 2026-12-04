@@ -1,0 +1,169 @@
+"""Dòng lệnh: python -m xuongvideo <lệnh>. Gõ `python -m xuongvideo -h` để xem các lệnh."""
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+from .config import GOC, tai_cau_hinh
+from .db import CSDL
+from .pause import CongTacDung, DangTamDung
+from .thong_bao import bao_len_may
+
+
+def _mo(cfg) -> tuple[CSDL, CongTacDung]:
+    csdl = CSDL(Path(cfg["chung"]["thu_muc_du_lieu"]) / "xuong.db")
+    return csdl, CongTacDung(csdl, bao_len_may)
+
+
+def lenh_khoi_tao(cfg, a):
+    dich = GOC / "config.toml"
+    if dich.exists():
+        print(f"Đã có {dich}, không ghi đè.")
+    else:
+        shutil.copy(GOC / "config.example.toml", dich)
+        print(f"Đã tạo {dich}. Mở file này, điền api_key YouTube và chọn AI.")
+    _mo(cfg)
+    print("Đã tạo cơ sở dữ liệu.")
+    thieu = [t for t in ("ffmpeg", "agy", "claude") if not shutil.which(t)]
+    if thieu:
+        print("Chưa thấy các lệnh:", ", ".join(thieu), "(agy hoặc claude chỉ cần một trong hai)")
+
+
+def lenh_quet(cfg, a):
+    from .sources.chung import HetHanMucNguon
+
+    csdl, ct = _mo(cfg)
+    ct.kiem_tra()
+    nguon = []
+    if cfg["nguon"]["youtube"]["bat"] and a.nguon in (None, "youtube"):
+        from .sources.youtube import YouTube
+        nguon.append((YouTube(cfg, csdl), cfg["nguon"]["youtube"]["tu_khoa"]))
+    if cfg["nguon"]["dailymotion"]["bat"] and a.nguon in (None, "dailymotion"):
+        from .sources.dailymotion import Dailymotion
+        nguon.append((Dailymotion(cfg, csdl), cfg["nguon"]["dailymotion"]["tu_khoa"]))
+    tong = {"tim_thay": 0, "moi": 0, "bo_qua_da_co": 0, "loai": 0}
+    for n, ds_tu in nguon:
+        for tu in ds_tu:
+            try:
+                kq = n.quet(tu)
+            except HetHanMucNguon as e:
+                print(f"[{n.ten}] dừng nguồn này: {e}")
+                break
+            except Exception as e:
+                print(f"[{n.ten}] '{tu}' lỗi: {str(e)[:150]}")
+                csdl.ghi("QUET", f"{n.ten} '{tu}' lỗi: {e}")
+                continue
+            print(f"[{n.ten}] '{tu}': tìm thấy {kq.tim_thay}, mới {kq.moi}, đã có {kq.bo_qua_da_co}, loại {kq.loai} · {kq.ghi_chu}")
+            for k in tong:
+                tong[k] += getattr(kq, k)
+    print(f"\nTổng: tìm thấy {tong['tim_thay']}, mới vào hàng đợi {tong['moi']}, bỏ qua vì đã có {tong['bo_qua_da_co']}, loại {tong['loai']}")
+
+
+def lenh_them(cfg, a):
+    from .sources.link_tay import them_link
+
+    csdl, ct = _mo(cfg)
+    for url in a.url:
+        tb, _ = them_link(csdl, cfg, url)
+        print(f"{tb} | {url}")
+
+
+def lenh_tai(cfg, a):
+    from .media.tai import tai_hang_doi
+
+    csdl, ct = _mo(cfg)
+    ct.kiem_tra()
+    d = tai_hang_doi(csdl, cfg, a.so)
+    print(f"Đã tải {d['da_tai']}, trùng {d['trung']}, gần giống (chờ bạn xem) {d['gan_giong']}, lỗi {d['loi']}")
+
+
+def lenh_may_chu(cfg, a):
+    from .may_chu import tao_may_chu
+
+    csdl, _ = _mo(cfg)
+    srv = tao_may_chu(cfg, csdl.conn.execute("PRAGMA database_list").fetchone()[2], a.cong)
+    print(f"Mở http://127.0.0.1:{srv.server_address[1]}/ để lấy nút 'Gửi sang tool'. Ctrl+C để tắt.")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+def lenh_trang_thai(cfg, a):
+    csdl, ct = _mo(cfg)
+    tt = ct.trang_thai()
+    if tt:
+        print(f"!!! ĐANG DỪNG từ {tt['luc']}: {tt['ly_do']}")
+        if tt.get("clip_id"):
+            print(f"    Clip đang dở: {tt['clip_id']} (bước {tt.get('buoc')})")
+        print("    Xử lý xong gõ: python -m xuongvideo tiep-tuc")
+    print("Clip theo trạng thái:", csdl.dem_theo_trang_thai() or "chưa có")
+    for r in csdl.conn.execute("SELECT * FROM moc_quet ORDER BY nguon"):
+        print(f"  {r['nguon']}: lùi tới {r['cu_nhat'] or '-'}, mới nhất {r['moi_nhat'] or '-'} · {r['ghi_chu']}")
+    r = csdl.conn.execute("SELECT COUNT(*), SUM(token_vao), SUM(token_ra) FROM luot_ai WHERE luc >= date('now')").fetchone()
+    if r[0]:
+        print(f"AI hôm nay: {r[0]} lần gọi, token vào {r[1] or 0}, ra {r[2] or 0}")
+
+
+def lenh_tiep_tuc(cfg, a):
+    from .ai.chon import tao_ai
+
+    csdl, ct = _mo(cfg)
+    if not ct.dang_dung():
+        print("Tool không bị dừng.")
+        return
+    ai = tao_ai(cfg, a.ai)
+    print(f"Đang gọi thử {ai.ten}...")
+    if ct.tiep_tuc(ai.thu):
+        print("Được rồi, tool chạy tiếp từ chỗ dừng.")
+    else:
+        print("Vẫn chưa dùng được, tool vẫn dừng. Xem nhật ký để biết lỗi.")
+
+
+def lenh_thu_ai(cfg, a):
+    from .ai.chon import tao_ai
+
+    ai = tao_ai(cfg, a.ai)
+    print(f"Gọi thử {ai.ten}...")
+    try:
+        print("OK" if ai.thu() else "AI trả lời nhưng không đúng mẫu")
+    except Exception as e:
+        print(f"Lỗi: {type(e).__name__}: {str(e)[:300]}")
+
+
+def main(argv=None):
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+    p = argparse.ArgumentParser(prog="python -m xuongvideo", description="Xưởng video giao thông cho TikTok Hàn")
+    p.add_argument("--config", help="đường dẫn config.toml")
+    sp = p.add_subparsers(dest="lenh", required=True)
+    sp.add_parser("khoi-tao", help="tạo config.toml và cơ sở dữ liệu").set_defaults(f=lenh_khoi_tao)
+    q = sp.add_parser("quet", help="quét YouTube và Dailymotion (mới trước, bỏ qua clip đã có)")
+    q.add_argument("--nguon", choices=["youtube", "dailymotion"])
+    q.set_defaults(f=lenh_quet)
+    t = sp.add_parser("them", help="thêm link gửi tay")
+    t.add_argument("url", nargs="+")
+    t.set_defaults(f=lenh_them)
+    d = sp.add_parser("tai", help="tải clip mới và kiểm tra trùng")
+    d.add_argument("--so", type=int, default=20, help="tải tối đa bao nhiêu clip")
+    d.set_defaults(f=lenh_tai)
+    m = sp.add_parser("may-chu", help="bật nút 'Gửi sang tool' cho trình duyệt")
+    m.add_argument("--cong", type=int)
+    m.set_defaults(f=lenh_may_chu)
+    sp.add_parser("trang-thai", help="xem tình hình").set_defaults(f=lenh_trang_thai)
+    for ten, f, h in (("tiep-tuc", lenh_tiep_tuc, "bấm Tiếp tục sau khi đã xử lý hết lượt"), ("thu-ai", lenh_thu_ai, "gọi thử AI")):
+        x = sp.add_parser(ten, help=h)
+        x.add_argument("--ai", choices=["antigravity_cli", "claude_cli", "gia"])
+        x.set_defaults(f=f)
+    a = p.parse_args(argv)
+    cfg = tai_cau_hinh(a.config)
+    try:
+        a.f(cfg, a)
+    except DangTamDung as e:
+        print(f"!!! Tool đang dừng: {e}\nXử lý xong gõ: python -m xuongvideo tiep-tuc")
+        sys.exit(2)

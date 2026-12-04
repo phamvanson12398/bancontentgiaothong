@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+du_lieu/
+config.toml
+.pytest_cache/
