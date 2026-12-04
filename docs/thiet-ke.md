@@ -157,16 +157,16 @@ Khung 1080×1920 (9:16), **nền trắng**:
   - giới hạn lượt dùng của tài khoản;
   - điều khoản chạy tự động.
 
-## 6. Hiệu ứng (đề xuất, chờ chốt)
+## 6. Hiệu ứng (đã chốt)
 
 ![Hiệu ứng mẫu](img/hieu_ung_mau.png)
 
 | # | Hiệu ứng | Khi nào dùng | Cách làm |
 |---|---|---|---|
 | 1 | Khoanh vùng + mũi tên | Chỉ vật hoặc xe quan trọng | Vòng đỏ nét liền dày khoảng 9px, hiện bật 0,15 giây + tiếng "pop", giữ 1,5–3 giây, **bám theo vật đang chạy** |
-| 2 | Dừng hình + phóng to | Khoảnh khắc chính, mỗi clip 1 lần | Dừng 2–3 giây, phóng mượt 1,5–2 lần vào vùng chính, chớp trắng + tiếng chụp ảnh, vòng chấm đỏ, nhãn "일시정지"; lời dẫn giải thích trong lúc dừng |
+| 2 | Dừng hình + phóng to | Khoảnh khắc chính, mỗi clip 1 lần | **Thời gian dừng do AI quyết theo từng video**, khớp với độ dài lời dẫn phân tích trong lúc dừng (giới hạn an toàn 1,5–6 giây), phóng mượt 1,5–2 lần vào vùng chính, chớp trắng + tiếng chụp ảnh, vòng chấm đỏ, nhãn "일시정지"; lời dẫn giải thích trong lúc dừng |
 | 3 | Tua lại, làm chậm | Ngay sau khoảnh khắc chính | Tua ngược nhanh khoảng 0,3 giây, phát lại 0,5x kèm vòng khoanh, nhãn "◀◀ 다시 보기 0.5x" |
-| 4 | Làm mờ mặt, biển số | Suốt video | Tự nhận diện mặt người và biển số rồi bám theo; làm mờ kiểu Gaussian như video mẫu |
+| 4 | Làm mờ mặt, biển số | Suốt video | Tự nhận diện mặt người và biển số rồi bám theo; **làm mờ kiểu mịn (Gaussian)** như video mẫu |
 | 5 | Nền mờ + bóng thoại | Đoạn hai bên biện minh ở clip 1 | Dừng hình, làm mờ nền, bóng thoại hai bên thay nhau hiện |
 | 6 | Chữ tiếng động | Còi, phanh, va chạm, chỗ hài | Chữ to viền đen (빠~앙, 끼익, 쾅, ㅋㅋ), rung nhẹ, kèm tiếng động tương ứng |
 | 7 | Chuyển clip | Giữa các clip | Tiếng whoosh + phóng nhanh |
@@ -183,6 +183,5 @@ Cách tool đặt hiệu ứng:
 
 ## 7. Chưa chốt
 
-- Chốt danh sách và thông số hiệu ứng ở mục 6.
 - Cách kiếm tiền và tài khoản TikTok: tự đăng hay bán video cho chủ kênh Hàn (liên quan điều kiện cư trú của quỹ thưởng TikTok).
 - Giao diện tool: dòng lệnh hay trang web nhỏ.
