@@ -46,7 +46,7 @@ def kiem_tra_cau(c: dict, cfg: dict, doan: list | None = None, vi_tri: int | Non
     elif doan and not (doan[0] - 0.5 <= c["t"] <= doan[1] + 0.5):
         loi.append(f"{nhan}: t={c['t']} nằm ngoài doan_cat {doan}")
     ko = c.get("ko") or ""
-    if c["loai"] in ("dan", "thoai_goc") or c.get("giong"):
+    if c["loai"] == "dan" or (c.get("giong") and c["loai"] != "thoai_goc"):  # câu được đọc bằng giọng
         if c.get("giong") not in GIONG:
             loi.append(f"{nhan}: 'giong' phải là một trong {sorted(GIONG)}")
         sach = ko.replace("[laughter]", "")

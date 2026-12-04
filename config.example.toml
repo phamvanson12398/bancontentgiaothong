@@ -52,3 +52,23 @@ chu_toi_da_tieu_de = 12           # mỗi dòng
 am_tiet_moi_giay = 7              # tốc độ đọc tiếng Hàn để ước lượng thời gian
 # Lời dẫn không được kết luận ai sai: thấy các cụm này thì bắt AI viết lại
 cum_cam = ["잘못입니다", "잘못이에요", "과실", "책임이 있습니다", "책임입니다", "가해자", "피해자는", "유죄", "100%", "%"]
+
+[giong]
+num_step = 32                     # 16 nhanh hơn, 32 hay hơn
+toc_do_toi_da = 1.15              # câu dài hơn đoạn hình: tăng tốc tối đa 15%, quá nữa thì nhờ AI rút gọn
+cer_toi_da = 0.15                 # Whisper nghe lại, sai quá 15% ký tự thì đọc lại
+so_lan_doc_lai = 3
+cau_mau = "안녕하세요. 오늘도 블랙박스 영상을 함께 보면서 누가 잘못했는지 이야기 나눠볼게요."
+
+# Mô tả giọng cho AI tạo mẫu (chỉ dùng các thuộc tính OmniVoice hiểu: giới tính, tuổi, cao độ, giọng thì thầm...)
+[giong.mo_ta]
+dan_nam = "male, young adult, moderate pitch"
+nam_tre = "male, young adult, high pitch"
+nam_trung_nien = "male, middle-aged, low pitch"
+nam_gia = "male, elderly, low pitch"
+nu_tre = "female, young adult, high pitch"
+nu_trung_nien = "female, middle-aged, moderate pitch"
+nu_gia = "female, elderly, low pitch"
+tre_em = "child, high pitch"
+canh_sat = "male, middle-aged, low pitch"
+thi_tham = "male, young adult, whisper"

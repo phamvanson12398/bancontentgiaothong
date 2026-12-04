@@ -4,6 +4,7 @@
 - **Giai đoạn 0–1:** quét YouTube + Dailymotion, nút "Gửi sang tool", tải clip, nhận ra clip trùng, công tắc dừng khi AI hết lượt.
 - **Giai đoạn 2:** AI phân tích từng clip (sàng lọc rồi phân tích đầy đủ), Whisper nghe lời thoại.
 - **Giai đoạn 3:** ghép bộ 3 clip (duyệt 1), viết kịch bản tiếng Hàn kèm nghĩa tiếng Việt (duyệt 2).
+- **Giai đoạn 4:** giọng đọc OmniVoice: tạo giọng kênh và dàn diễn viên, đọc từng câu, Whisper nghe lại, khớp thời gian.
 
 Mọi lệnh dưới đây gõ trong **PowerShell**.
 
@@ -164,6 +165,43 @@ python -m xuongvideo kich-ban sua-tay 1 --cau 1.3 --noi-dung "삼 초 전에 신
 python -m xuongvideo kich-ban duyet 1
 ```
 
-## 8. Báo lỗi
+## 8. Giọng đọc (giai đoạn 4)
+
+> **Lưu ý giấy phép:** code OmniVoice là Apache-2.0, nhưng một số trang ghi trọng số model là **CC-BY-NC 4.0 (không dùng thương mại)**. Trước khi đăng video kiếm tiền, mở trang huggingface.co/k2-fsa/OmniVoice xem mục License. Nếu đúng là cấm thương mại thì báo mình để đổi sang engine giọng khác; tool đã tách riêng phần này nên đổi không ảnh hưởng chỗ khác.
+
+### Cài (một lần, cần card NVIDIA)
+
+```powershell
+pip install torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --extra-index-url https://download.pytorch.org/whl/cu128
+pip install omnivoice
+```
+
+Lần đầu chạy sẽ tải model OmniVoice (vài GB).
+
+### Tạo giọng kênh và dàn diễn viên (làm một lần)
+
+```powershell
+python -m xuongvideo giong tao-mau dan_nam
+python -m xuongvideo giong chon dan_nam 2
+```
+
+- `tao-mau` đọc thử câu mẫu tiếng Hàn 4 lần theo mô tả giọng (sửa mô tả trong `config.toml`, mục `[giong.mo_ta]`). File nằm ở `du_lieu\giong\mau\`. Whisper chấm từng bản, bản nào nghe sai nhiều sẽ được ghi chú nên bỏ.
+- Nghe các file rồi `chon <tên> <số mẫu>`: tool lưu thành hồ sơ giọng cố định (`du_lieu\giong\dan_nam.pt`). Từ đó mọi video dùng đúng giọng này.
+- Tạo cả dàn diễn viên một lần: `python -m xuongvideo giong tao-mau tat-ca`, rồi `chon` từng giọng.
+- Xem giọng nào đã có hồ sơ: `python -m xuongvideo giong xem`.
+
+### Đọc kịch bản
+
+```powershell
+python -m xuongvideo doc 1
+```
+
+- Chỉ đọc kịch bản đã duyệt. Mỗi câu đọc riêng, lưu ở `du_lieu\giong_doc\kb_<số>\<số câu>.wav`.
+- Whisper nghe lại từng câu. Sai quá 15% thì đọc lại, tối đa 3 lần; vẫn sai thì báo bạn nghe lại.
+- Câu dài hơn chỗ trống trong video: tăng tốc tối đa 15%. Vẫn dài thì AI rút gọn câu đó (chỉ gửi câu đó, rất ít token) rồi đọc lại.
+- Tắt giữa chừng rồi chạy lại: câu đã đọc không đọc lại. Sửa câu nào trong kịch bản thì chỉ câu đó được đọc lại.
+- AI hết lượt thì việc đọc giọng cũng dừng theo, như các bước khác.
+
+## 9. Báo lỗi
 
 Gửi cho mình lệnh đã gõ và khoảng 10 dòng cuối của lỗi là đủ.

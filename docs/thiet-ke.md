@@ -65,6 +65,8 @@ Có câu nối giữa các clip, do AI viết sau khi biết đủ 3 clip.
 
 ### Công cụ
 
+- **Cần kiểm tra giấy phép:** code OmniVoice là Apache-2.0, nhưng có nguồn ghi trọng số model là CC-BY-NC 4.0 (không thương mại). Xem trang model trên Hugging Face trước khi đăng video kiếm tiền; nếu đúng thì đổi engine giọng (phần giọng đã tách riêng trong code).
+
 - TTS: **OmniVoice** (k2-fsa, Apache-2.0), chạy trên máy người dùng có **GPU NVIDIA**.
 - Whisper dùng để nghe lại và kiểm tra giọng đọc.
 

@@ -175,6 +175,71 @@ def lenh_kich_ban(cfg, a):
         print(f"Đã duyệt kịch bản {a.so}. Bước sau: đọc giọng (giai đoạn 4).")
 
 
+def _engine_va_tai_nghe(cfg):
+    from .giong.engine import OmniVoiceEngine
+    from .giong.kiem_tra import NgheWhisper
+
+    print("Đang nạp OmniVoice và Whisper (lần đầu sẽ tải model, hơi lâu)...")
+    return OmniVoiceEngine(cfg["giong"]["num_step"]), NgheWhisper(cfg["phan_tich"])
+
+
+def lenh_giong(cfg, a):
+    from .giong import doc
+
+    ds_ten = list(cfg["giong"]["mo_ta"])
+    if a.viec == "xem":
+        for ten in ds_ten:
+            hs = doc.ho_so(cfg, ten)
+            print(f"  {ten:15} {'có hồ sơ' if hs.exists() else 'CHƯA có hồ sơ'} · {cfg['giong']['mo_ta'][ten]}")
+        return
+    if a.viec == "tao-mau":
+        ten_ds = ds_ten if a.ten == "tat-ca" else [a.ten]
+        for t in ten_ds:
+            if t not in cfg["giong"]["mo_ta"]:
+                print(f"Không có giọng '{t}'. Các giọng: {', '.join(ds_ten)}")
+                return
+        engine, nghe = _engine_va_tai_nghe(cfg)
+        for t in ten_ds:
+            print(f"Giọng {t} ({cfg['giong']['mo_ta'][t]}):")
+            doc.tao_mau(cfg, engine, nghe, t, a.so or 4)
+        print("Nghe các file trên rồi chọn: python -m xuongvideo giong chon <tên> <số mẫu>")
+    elif a.viec == "chon":
+        if not a.so:
+            print("Cách dùng: giong chon <tên> <số mẫu>")
+            return
+        engine, _ = _engine_va_tai_nghe(cfg)
+        print(f"Đã lưu hồ sơ giọng: {doc.chon_mau(cfg, engine, a.ten, a.so)}")
+
+
+def lenh_doc(cfg, a):
+    from . import kich_ban
+    from .ai.chon import tao_ai
+    from .giong import doc
+
+    csdl, ct = _mo(cfg)
+    ct.kiem_tra()
+    r = csdl.conn.execute("SELECT trang_thai FROM kich_ban WHERE id=?", (a.kb,)).fetchone()
+    if not r:
+        print("Không có kịch bản này")
+        return
+    if r[0] != "da_duyet":
+        print(f"Kịch bản {a.kb} chưa duyệt. Gõ: python -m xuongvideo kich-ban duyet {a.kb}")
+        return
+    ai = tao_ai(cfg, a.ai)
+
+    def rut_gon(so, cho_giay):
+        am_tiet = max(4, int(cho_giay * cfg["kich_ban"]["am_tiet_moi_giay"] * 0.95))
+        moi = kich_ban.sua_cau(csdl, cfg, ai, ct, a.kb, so,
+                               f"Rút gọn câu để đọc vừa {cho_giay:.1f} giây (tối đa khoảng {am_tiet} âm tiết Hangul), giữ ý chính.")
+        kich_ban.duyet(csdl, a.kb)  # rút gọn để vừa thời gian, giữ trạng thái đã duyệt
+        return moi
+
+    engine, nghe = _engine_va_tai_nghe(cfg)
+    d = doc.doc_kich_ban(csdl, cfg, a.kb, engine, nghe, ct, rut_gon)
+    print(f"\nĐọc xong {d['xong']} câu, cần bạn nghe lại {d['can_kiem_tra']}, bỏ qua (đã có) {d['bo_qua']}")
+    print(f"File giọng: {Path(cfg['chung']['thu_muc_du_lieu']) / 'giong_doc' / f'kb_{a.kb}'}")
+
+
 def lenh_may_chu(cfg, a):
     from .may_chu import tao_may_chu
 
@@ -270,6 +335,15 @@ def main(argv=None):
     kb.add_argument("--nghia", help="nghĩa tiếng Việt mới (sua-tay)")
     kb.add_argument("--ai", choices=["antigravity_cli", "claude_cli", "gia"])
     kb.set_defaults(f=lenh_kich_ban)
+    gi = sp.add_parser("giong", help="giọng: xem | tao-mau <tên|tat-ca> | chon <tên> <số mẫu>")
+    gi.add_argument("viec", choices=["xem", "tao-mau", "chon"])
+    gi.add_argument("ten", nargs="?", default="dan_nam")
+    gi.add_argument("so", nargs="?", type=int)
+    gi.set_defaults(f=lenh_giong)
+    dc = sp.add_parser("doc", help="đọc giọng cho kịch bản đã duyệt")
+    dc.add_argument("kb", type=int)
+    dc.add_argument("--ai", choices=["antigravity_cli", "claude_cli", "gia"], help="AI dùng để rút gọn câu quá dài")
+    dc.set_defaults(f=lenh_doc)
     sp.add_parser("trang-thai", help="xem tình hình").set_defaults(f=lenh_trang_thai)
     for ten, f, h in (("tiep-tuc", lenh_tiep_tuc, "bấm Tiếp tục sau khi đã xử lý hết lượt"), ("thu-ai", lenh_thu_ai, "gọi thử AI")):
         x = sp.add_parser(ten, help=h)

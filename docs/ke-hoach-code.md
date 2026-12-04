@@ -75,7 +75,7 @@ Dựng video dùng FFmpeg cộng với ảnh phủ vẽ bằng PIL. Hiệu ứng
 
 ## 4. Thứ tự code (6 giai đoạn)
 
-**Tiến độ:** GĐ 0, 1, 2, 3 đã có code và test (gói `xuongvideo/`, hướng dẫn chạy ở `docs/cai-dat-windows.md`).
+**Tiến độ:** GĐ 0, 1, 2, 3, 4 đã có code và test (GĐ 4 test bằng engine giọng giả; OmniVoice thật cần thử trên máy có GPU) (gói `xuongvideo/`, hướng dẫn chạy ở `docs/cai-dat-windows.md`).
 
 Mỗi giai đoạn chạy được bằng dòng lệnh và có kết quả xem được ngay, rồi mới sang giai đoạn sau. Giao diện web làm sau cùng, khi các bước đã chạy ổn.
 
