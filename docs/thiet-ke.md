@@ -149,6 +149,12 @@ Khung 1080×1920 (9:16), **nền trắng**:
   - tiêu đề có màu nhấn;
   - lời dẫn phân tích + "한국이었다면…";
   - bóng thoại, mã giọng cho từng câu.
+- **Xử lý tuần tự từng clip:** phân tích xong hoàn toàn một clip (gửi AI → nhận JSON → kiểm tra hợp lệ → lưu kết quả) rồi mới sang clip tiếp theo. Không gửi nhiều clip song song.
+  - Mỗi lúc chỉ có một lệnh `agy` chạy, nên đỡ chạm giới hạn lượt dùng.
+  - Kết quả từng clip lưu riêng (`phan_tich/<id_clip>.json`). Bị ngắt giữa chừng thì chạy lại sẽ bỏ qua clip đã xong.
+  - Clip lỗi: thử lại tối đa 2 lần rồi đánh dấu lỗi, chuyển sang clip sau.
+  - Hiện tiến độ: "Đang phân tích clip 3/40…".
+- **Trong video cũng vậy:** mỗi clip trọn vẹn từ câu móc → phân tích → câu hỏi cho người xem, rồi mới chuyển sang clip sau. Không xen kẽ các clip.
 - Cần kiểm tra khi code:
   - CLI có nhận file video trực tiếp không (mặc định gửi khung hình);
   - giới hạn lượt dùng của tài khoản;
