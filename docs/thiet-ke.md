@@ -136,14 +136,26 @@ Khung 1080×1920 (9:16), **nền trắng**:
 - Mọi chữ tránh **cột phải khoảng 150px** (nút TikTok) và **vùng dưới 1540px**.
 - Font: Black Han Sans (tiêu đề), Noto Sans KR đậm (phụ đề, bóng thoại). Cả hai đều có giấy phép OFL, dùng thương mại được.
 
-## 5. Công cụ phát triển
+## 5. AI phân tích video: Antigravity
 
-- Tool được xây dựng hoàn toàn bằng **Google Antigravity** (IDE có AI agent).
-- Tài liệu này là bản yêu cầu để đưa cho agent trong Antigravity.
+- Code tool do Claude viết. **AI mà tool gọi để phân tích video là Google Antigravity.**
+- Cách gọi: **Antigravity CLI** (`agy`), chế độ headless `agy -p "..."`. Đăng nhập tài khoản Google một lần trên máy người dùng; hoặc dùng `GEMINI_API_KEY`.
+- Dự phòng: Antigravity SDK (Python) hoặc Gemini API trực tiếp.
+- Tool có lớp `ai_provider` đổi được bằng cài đặt: `antigravity_cli` (mặc định) / `gemini_api`.
+- Đầu vào gửi cho AI: khung hình (2–4 khung/giây ở đoạn hành động), lời thoại từ Whisper, tiêu đề, mô tả và bình luận của người đăng.
+- Đầu ra: JSON theo mẫu cố định, tool kiểm tra trước khi dùng. Gồm:
+  - diễn biến, khoảnh khắc chính, điểm vai 1/2/3;
+  - vị trí khung cắt 1:1 theo thời gian;
+  - tiêu đề có màu nhấn;
+  - lời dẫn phân tích + "한국이었다면…";
+  - bóng thoại, mã giọng cho từng câu.
+- Cần kiểm tra khi code:
+  - CLI có nhận file video trực tiếp không (mặc định gửi khung hình);
+  - giới hạn lượt dùng của tài khoản;
+  - điều khoản chạy tự động.
 
 ## 6. Chưa chốt
 
 - Hiệu ứng: khoanh đỏ, phóng to, dừng hình, tua lại, làm mờ mặt và biển số.
-- AI phân tích video lúc chạy tool dùng Gemini API hay Claude API.
 - Cách kiếm tiền và tài khoản TikTok: tự đăng hay bán video cho chủ kênh Hàn (liên quan điều kiện cư trú của quỹ thưởng TikTok).
 - Giao diện tool: dòng lệnh hay trang web nhỏ.
