@@ -30,6 +30,31 @@ Có câu nối giữa các clip, do AI viết sau khi biết đủ 3 clip.
 - Nhãn rủi ro: xanh (đã xin phép hoặc mua quyền), vàng (người thường), cam (có chủ bản quyền, vẫn dùng được), đỏ (loại).
 - Lưu thông tin người đăng, có mẫu tin nhắn xin phép bằng tiếng Anh.
 
+### Quét nguồn: toàn thời gian, ưu tiên mới, bỏ qua clip đã làm
+
+- **Quét toàn thời gian**, không giới hạn năm đăng.
+- **Ưu tiên mới:** mỗi lần quét đi từ mới nhất về cũ dần.
+  - Lần đầu: lấy clip mới nhất trước, rồi lùi dần về quá khứ.
+  - Các lần sau: lấy phần mới đăng kể từ lần quét trước, rồi quét tiếp phần cũ từ mốc đã dừng.
+  - Mỗi nguồn (subreddit, từ khóa YouTube) lưu 2 mốc: "mới nhất đã thấy" và "cũ nhất đã quét tới".
+  - Hàng đợi phân tích xếp theo ngày đăng, mới trước.
+- **Bỏ qua clip đã làm.** Mỗi clip có một trạng thái lưu vĩnh viễn trong cơ sở dữ liệu:
+
+  | Trạng thái | Khi quét gặp lại |
+  |---|---|
+  | Đã dùng (nằm trong video đã xuất) | Bỏ qua, không tải, không phân tích |
+  | Đã phân tích, chưa dùng | Không phân tích lại, giữ kết quả cũ để chọn bộ 3 |
+  | Bị loại (đỏ hoặc người dùng loại) | Bỏ qua |
+  | Mới | Tải về, đưa vào hàng đợi |
+
+- **Nhận ra clip trùng**, kể cả khi cùng một clip được đăng lại ở nơi khác:
+  1. Mã gốc của nền tảng (mã bài Reddit, mã video YouTube) và đường link đã chuẩn hóa.
+  2. Link YouTube hoặc Streamable nằm trong bài Reddit: coi là cùng một clip.
+  3. Dấu vân tay hình ảnh: so vài khung hình (perceptual hash) và độ dài. Giống nhau thì coi là trùng clip đã làm, kể cả khi bị cắt, đổi kích thước hoặc thêm logo.
+  4. Trường hợp "gần giống" thì không tự bỏ, mà hiện cho người dùng xem hai clip cạnh nhau để quyết.
+- Clip trùng mà bản mới nét hơn hoặc có thêm lời kể của người đăng: chỉ ghi thêm vào clip cũ, không tạo clip mới.
+- Giới hạn cần biết khi code: Reddit chỉ trả tối đa khoảng 1.000 bài mỗi danh sách, nên phần cũ quét bằng tìm kiếm theo từ khóa trong từng subreddit; YouTube có hạn mức API mỗi ngày, hết thì dừng quét YouTube và báo, các phần khác vẫn chạy.
+
 ## 3. Âm thanh (đã chốt)
 
 ### Công cụ
