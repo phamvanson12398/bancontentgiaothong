@@ -3,6 +3,7 @@
 Đang có:
 - **Giai đoạn 0–1:** quét YouTube + Dailymotion, nút "Gửi sang tool", tải clip, nhận ra clip trùng, công tắc dừng khi AI hết lượt.
 - **Giai đoạn 2:** AI phân tích từng clip (sàng lọc rồi phân tích đầy đủ), Whisper nghe lời thoại.
+- **Giai đoạn 3:** ghép bộ 3 clip (duyệt 1), viết kịch bản tiếng Hàn kèm nghĩa tiếng Việt (duyệt 2).
 
 Mọi lệnh dưới đây gõ trong **PowerShell**.
 
@@ -124,6 +125,45 @@ python -m xuongvideo tiep-tuc
 
 Sau đó chạy lại `phan-tich`: tool làm tiếp đúng clip đang dở.
 
-## 7. Báo lỗi
+## 7. Bộ 3 và kịch bản (giai đoạn 3)
+
+### Duyệt 1: chọn bộ 3
+
+```powershell
+python -m xuongvideo bo-ba de-xuat
+python -m xuongvideo bo-ba chon 2
+```
+
+- Tool tự ghép tối đa 3 bộ từ các clip đã phân tích: clip 1 tranh cãi, clip 2 hài, clip 3 quả báo. Bộ được chấm theo điểm AI, tổng độ dài gần 2–2,5 phút, clip nhãn cam bị trừ điểm nhẹ. Bước này không tốn token.
+- Muốn thay một clip: `python -m xuongvideo bo-ba doi <số bộ> <vị trí 1|2|3> <số clip>`.
+- Clip đã nằm trong bộ đã chọn sẽ không được đề xuất lại.
+
+### Duyệt 2: kịch bản
+
+```powershell
+python -m xuongvideo kich-ban viet 2
+```
+
+- AI viết cả video trong một lần gọi, chỉ gửi chữ (bản phân tích), không gửi hình.
+- Tool tự kiểm tra luật: lời dẫn không kết luận ai sai, câu đọc không có chữ số hay chữ Latin, bóng thoại không quá 20 chữ, tiêu đề mỗi dòng không quá 12 chữ, clip 1 kết bằng câu hỏi. Sai thì tự nhờ AI sửa.
+- Mở file `du_lieu\kich_ban\kich_ban_<số>.md` để đọc: từng câu tiếng Hàn kèm nghĩa tiếng Việt. Câu cần kiểm tra có dấu ⚠, danh sách ở đầu file.
+
+Sửa câu:
+
+```powershell
+python -m xuongvideo kich-ban sua 1 --cau 1.3 --noi-dung "nói nhẹ nhàng hơn, bớt khẳng định"
+python -m xuongvideo kich-ban sua-tay 1 --cau 1.3 --noi-dung "삼 초 전에 신호를 켰습니다." --nghia "Bật xi nhan trước 3 giây."
+```
+
+- `sua`: nhờ AI sửa, chỉ gửi câu đó và vài câu xung quanh (tốn rất ít token).
+- `sua-tay`: bạn tự gõ câu mới; tool vẫn kiểm tra luật trước khi lưu.
+
+Ổn rồi thì duyệt:
+
+```powershell
+python -m xuongvideo kich-ban duyet 1
+```
+
+## 8. Báo lỗi
 
 Gửi cho mình lệnh đã gõ và khoảng 10 dòng cuối của lỗi là đủ.

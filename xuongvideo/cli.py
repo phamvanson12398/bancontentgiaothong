@@ -107,6 +107,74 @@ def lenh_xem(cfg, a):
             print(_j.dumps(kq, ensure_ascii=False, indent=1))
 
 
+def lenh_bo_ba(cfg, a):
+    from . import bo_ba
+
+    csdl, _ = _mo(cfg)
+    if a.viec == "de-xuat":
+        ids, thieu = bo_ba.de_xuat(csdl, cfg)
+        for i in ids:
+            print(bo_ba.mo_ta(csdl, i) + "\n")
+        if thieu:
+            print(f"Thiếu clip cho: {', '.join(thieu)}. Quét, tải và phân tích thêm rồi đề xuất lại.")
+        if ids:
+            print("Chọn bộ: python -m xuongvideo bo-ba chon <số bộ>")
+    elif a.viec == "xem":
+        ds = csdl.conn.execute("SELECT id FROM bo_ba ORDER BY id DESC LIMIT 10").fetchall()
+        for r in ds:
+            print(bo_ba.mo_ta(csdl, r[0]) + "\n")
+        if not ds:
+            print("Chưa có bộ nào. Gõ: python -m xuongvideo bo-ba de-xuat")
+    elif a.viec == "chon":
+        bo_ba.chon(csdl, a.so[0])
+        print(bo_ba.mo_ta(csdl, a.so[0]))
+        print(f"\nViết kịch bản: python -m xuongvideo kich-ban viet {a.so[0]}")
+    elif a.viec == "doi":
+        if len(a.so) != 3:
+            print("Cách dùng: bo-ba doi <số bộ> <vị trí 1|2|3> <số clip>")
+            return
+        print(bo_ba.doi(csdl, *a.so))
+        print(bo_ba.mo_ta(csdl, a.so[0]))
+
+
+def lenh_kich_ban(cfg, a):
+    from . import kich_ban
+
+    csdl, ct = _mo(cfg)
+    if a.viec == "viet":
+        from .ai.chon import tao_ai
+
+        ct.kiem_tra()
+        ai = tao_ai(cfg, a.ai)
+        print(f"Đang viết kịch bản cho bộ {a.so} bằng {ai.ten}...")
+        kb_id = kich_ban.viet(csdl, cfg, ai, ct, int(a.so))
+        f = kich_ban.xuat_ban_doc(csdl, cfg, kb_id)
+        d = kich_ban.lay(csdl, kb_id)
+        print(f"Xong kịch bản {kb_id}. Mở file để duyệt: {f}")
+        if d.get("canh_bao"):
+            print(f"Có {len(d['canh_bao'])} chỗ cần bạn kiểm tra (đánh dấu ⚠ trong file).")
+        print(f"Duyệt: python -m xuongvideo kich-ban duyet {kb_id}")
+    elif a.viec == "xem":
+        print(kich_ban.xuat_ban_doc(csdl, cfg, int(a.so)).read_text(encoding="utf-8"))
+    elif a.viec == "sua":
+        from .ai.chon import tao_ai
+
+        if not (a.cau and a.noi_dung):
+            print('Cách dùng: kich-ban sua <số kịch bản> --cau 1.3 --noi-dung "yêu cầu sửa"')
+            return
+        moi = kich_ban.sua_cau(csdl, cfg, tao_ai(cfg, a.ai), ct, int(a.so), a.cau, a.noi_dung)
+        print(f"Câu {a.cau} mới: {moi['ko']}\n  ({moi.get('vi', '')})")
+    elif a.viec == "sua-tay":
+        if not (a.cau and a.noi_dung):
+            print('Cách dùng: kich-ban sua-tay <số kịch bản> --cau 1.3 --noi-dung "câu tiếng Hàn" [--nghia "tiếng Việt"]')
+            return
+        loi = kich_ban.sua_tay(csdl, cfg, int(a.so), a.cau, a.noi_dung, a.nghia)
+        print("Đã lưu." if not loi else "Chưa lưu, câu sai luật:\n- " + "\n- ".join(loi))
+    elif a.viec == "duyet":
+        kich_ban.duyet(csdl, int(a.so))
+        print(f"Đã duyệt kịch bản {a.so}. Bước sau: đọc giọng (giai đoạn 4).")
+
+
 def lenh_may_chu(cfg, a):
     from .may_chu import tao_may_chu
 
@@ -190,6 +258,18 @@ def main(argv=None):
     x = sp.add_parser("xem", help="xem kết quả phân tích của một clip")
     x.add_argument("clip_id", type=int)
     x.set_defaults(f=lenh_xem)
+    bb = sp.add_parser("bo-ba", help="ghép bộ 3 clip: de-xuat | xem | chon <bộ> | doi <bộ> <vị trí> <clip>")
+    bb.add_argument("viec", choices=["de-xuat", "xem", "chon", "doi"])
+    bb.add_argument("so", nargs="*", type=int)
+    bb.set_defaults(f=lenh_bo_ba)
+    kb = sp.add_parser("kich-ban", help="kịch bản: viet <bộ> | xem <kb> | sua <kb> | sua-tay <kb> | duyet <kb>")
+    kb.add_argument("viec", choices=["viet", "xem", "sua", "sua-tay", "duyet"])
+    kb.add_argument("so")
+    kb.add_argument("--cau", help="số câu, ví dụ 1.3")
+    kb.add_argument("--noi-dung", dest="noi_dung", help="yêu cầu sửa (sua) hoặc câu tiếng Hàn mới (sua-tay)")
+    kb.add_argument("--nghia", help="nghĩa tiếng Việt mới (sua-tay)")
+    kb.add_argument("--ai", choices=["antigravity_cli", "claude_cli", "gia"])
+    kb.set_defaults(f=lenh_kich_ban)
     sp.add_parser("trang-thai", help="xem tình hình").set_defaults(f=lenh_trang_thai)
     for ten, f, h in (("tiep-tuc", lenh_tiep_tuc, "bấm Tiếp tục sau khi đã xử lý hết lượt"), ("thu-ai", lenh_thu_ai, "gọi thử AI")):
         x = sp.add_parser(ten, help=h)

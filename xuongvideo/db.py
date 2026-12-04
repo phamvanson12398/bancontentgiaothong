@@ -72,6 +72,25 @@ CREATE TABLE IF NOT EXISTS phan_tich (
   luc TEXT NOT NULL,
   UNIQUE (clip_id, tang, phien_ban)
 );
+CREATE TABLE IF NOT EXISTS bo_ba (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  clip1 INTEGER NOT NULL,
+  clip2 INTEGER NOT NULL,
+  clip3 INTEGER NOT NULL,
+  diem REAL,
+  trang_thai TEXT NOT NULL DEFAULT 'de_xuat',
+  tao_luc TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS kich_ban (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  bo_ba_id INTEGER NOT NULL,
+  noi_dung TEXT NOT NULL,
+  trang_thai TEXT NOT NULL DEFAULT 'nhap',
+  nha_cung_cap TEXT,
+  model TEXT,
+  tao_luc TEXT NOT NULL,
+  sua_luc TEXT
+);
 CREATE TABLE IF NOT EXISTS luot_ai (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   luc TEXT NOT NULL,

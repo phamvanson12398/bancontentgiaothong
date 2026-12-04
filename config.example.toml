@@ -43,3 +43,12 @@ giay_moi_khung_ngoai = 3          # ngoài đoạn hành động: 1 khung mỗi 
 toi_da_khung_b = 36               # tối đa số khung gửi ở tầng B (ghép 4 khung/ảnh)
 whisper_model = "large-v3"        # máy yếu thì "small"
 whisper_thiet_bi = "auto"         # auto / cuda / cpu
+
+[kich_ban]
+do_dai_muc_tieu = [120, 150]      # tổng độ dài 3 clip mong muốn (giây)
+so_bo_de_xuat = 3
+chu_toi_da_bong_thoai = 20        # chữ Hàn, không tính dấu cách
+chu_toi_da_tieu_de = 12           # mỗi dòng
+am_tiet_moi_giay = 7              # tốc độ đọc tiếng Hàn để ước lượng thời gian
+# Lời dẫn không được kết luận ai sai: thấy các cụm này thì bắt AI viết lại
+cum_cam = ["잘못입니다", "잘못이에요", "과실", "책임이 있습니다", "책임입니다", "가해자", "피해자는", "유죄", "100%", "%"]
