@@ -240,7 +240,9 @@ Mọi bước ở trên đều bấm được trên giao diện, không cần g�
 python -m xuongvideo giao-dien
 ```
 
-Trình duyệt tự mở `http://127.0.0.1:8765/`. Để cửa sổ PowerShell mở suốt lúc dùng; đóng nó là tắt tool. Muốn không tự mở trình duyệt thì thêm `--khong-mo`; đổi cổng thì thêm `--cong 9000`.
+Hoặc bấm đúp file **`chay_giao_dien.bat`** trong thư mục tool (không cần kích hoạt `.venv`; có thể tạo lối tắt ra Desktop: chuột phải → Send to → Desktop).
+
+Trình duyệt tự mở `http://127.0.0.1:8765/`. Để cửa sổ đen mở suốt lúc dùng; đóng nó là tắt tool. Muốn không tự mở trình duyệt thì thêm `--khong-mo`; đổi cổng thì thêm `--cong 9000`.
 
 | Trang | Làm gì |
 |---|---|
