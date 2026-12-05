@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xưởng video</title>
+<style>
+:root{--nen:#F5F6F8;--chu:#111318;--phu:#5B6170;--vien:#E3E6EB;--xanh:#1F5EFF;--do:#D92D20}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI",Inter,system-ui,sans-serif;color:var(--chu);background:var(--nen)}
+a{color:var(--xanh)}
+.khung{display:flex;min-height:100vh}
+aside{width:240px;flex:none;background:#fff;border-right:1px solid var(--vien);padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto}
+.logo{display:flex;gap:10px;align-items:center;padding:0 8px}
+.logo b{display:block;font-size:15px}.logo small{color:var(--phu)}
+nav a{display:block;padding:9px 12px;border-radius:8px;color:#3A3F4A;text-decoration:none;font-weight:500}
+nav a:hover{background:#ECEEF2}nav a.on{background:#E6EDFF;color:var(--xanh)}
+.he-thong{margin-top:auto;font-size:13px}
+.cham{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#12B76A}
+main{flex:1;min-width:0;padding:24px 30px;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:24px}h2{margin:0 0 10px;font-size:16px}
+.mo-ta{color:var(--phu);margin:2px 0 0}
+.the{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:18px 20px}
+.luoi{display:grid;gap:14px}.l4{grid-template-columns:repeat(4,minmax(0,1fr))}.l2{grid-template-columns:repeat(2,minmax(0,1fr))}.l3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.so{font-size:28px;font-weight:700}
+button{height:38px;padding:0 14px;border-radius:9px;border:1px solid #D4D8DF;background:#fff;font:600 14px inherit;font-family:inherit;color:var(--chu);cursor:pointer}
+button.chinh{background:var(--xanh);border-color:var(--xanh);color:#fff}
+button.nho{height:30px;padding:0 10px;font-size:13px;font-weight:500}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{height:38px;padding:0 10px;border:1px solid #D4D8DF;border-radius:8px;font:inherit}
+textarea{height:auto;padding:8px 10px}
+.hang{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--phu);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--vien)}
+td{padding:9px 10px;border-bottom:1px solid #EEF0F3;vertical-align:top}
+.nhan{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.n-vang{background:#FEF3C7;color:#92400E}.n-cam{background:#FFEAD5;color:#B54708}.n-xanh{background:#D1FADF;color:#05603A}.n-do{background:#FEE4E2;color:#B42318}.n-xam{background:#EEF0F3;color:#3A3F4A}.n-lam{background:#E6EDFF;color:var(--xanh)}
+#dai-do{display:none;background:var(--do);color:#fff;padding:12px 30px;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+#dai-do button{background:#fff;color:var(--do);border:0}
+#nhat-ky{background:#0F1115;color:#D7DBE2;font:12px/1.6 Consolas,monospace;border-radius:10px;padding:12px;height:220px;overflow:auto;white-space:pre-wrap}
+.cho-kiem-tra{background:#FFFAEB}
+video{width:100%;border-radius:8px;background:#000}
+.ko{font-weight:600}.vi{color:var(--phu);font-size:12px}
+#thong-bao{position:fixed;right:20px;bottom:20px;background:#111318;color:#fff;padding:10px 16px;border-radius:10px;display:none;max-width:420px;z-index:9}
+.clip-the{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:start;padding:12px 0;border-top:1px solid #EEF0F3}
+@media (max-width:1100px){.l4{grid-template-columns:repeat(2,1fr)}.l2,.l3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="dai-do" role="alert">
+  <b id="dai-do-chu">AI đã hết lượt. Tool đã dừng mọi hoạt động.</b>
+  <span id="dai-do-phu"></span>
+  <span style="margin-left:auto" class="hang">
+    <button onclick="tiepTuc()">Tiếp tục</button>
+    <button id="nut-doi-ai" onclick="doiAiKia()">Chuyển sang AI kia</button>
+  </span>
+</div>
+<div class="khung">
+<aside>
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+  <div><b>Xưởng video</b><small>Giao thông · TikTok Hàn</small></div></div>
+  <nav id="menu">
+    <a href="#dieu-khien">Bảng điều khiển</a>
+    <a href="#nguon">Nguồn clip</a>
+    <a href="#phan-tich">Phân tích</a>
+    <a href="#bo-ba">Chọn bộ 3</a>
+    <a href="#kich-ban">Kịch bản</a>
+    <a href="#giong">Giọng</a>
+    <a href="#xuat">Xuất và lịch sử</a>
+    <a href="#cai-dat">Cài đặt</a>
+  </nav>
+  <div class="the he-thong">
+    <div><span class="cham" id="cham-ai"></span>AI: <b id="ten-ai">-</b></div>
+    <div><span class="cham" id="cham-viec" style="background:#98A2B3"></span><span id="viec-hien">Không chạy việc nào</span></div>
+    <div style="color:var(--phu)" id="token-hom-nay"></div>
+  </div>
+</aside>
+<main id="noi-dung"></main>
+</div>
+<div id="thong-bao"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TEN_AI = {antigravity_cli:"Antigravity", claude_cli:"Claude", gia:"AI giả (thử)"};
+const VAI = {0:"-",1:"Tranh cãi",2:"Hài",3:"Quả báo"};
+const TT = {moi:["Mới","n-lam"],da_tai:["Đã tải","n-xam"],gan_giong:["Gần giống","n-cam"],trung:["Trùng","n-xam"],loai:["Bị loại","n-do"],diem_thap:["Điểm thấp","n-xam"],da_phan_tich:["Đã phân tích","n-xanh"],da_dung:["Đã dùng","n-xam"],loi:["Lỗi","n-do"]};
+const NHAN = {vang:["Vàng","n-vang"],cam:["Cam","n-cam"],xanh:["Xanh","n-xanh"],do:["Đỏ","n-do"]};
+let TRANG_THAI = {};
+
+async function api(duong, than){
+  const r = await fetch(duong, than === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(than)});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok && d.loi) baoNhanh(d.loi);
+  return d;
+}
+function baoNhanh(chu){ const t=$("#thong-bao"); t.textContent=chu; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",4000); }
+const pill = (c) => `<span class="nhan ${c[1]}">${esc(c[0])}</span>`;
+const fileUrl = p => "/file?p=" + encodeURIComponent(p);
+async function viec(ten, tham_so={}){ const d = await api("/api/viec", {ten, ...tham_so}); if(d.ok){ baoNhanh("Đã bắt đầu"); location.hash !== "#dieu-khien" || veTrang(); } }
+
+// ---------- trạng thái chung (2 giây/lần) ----------
+async function capNhat(){
+  const d = await api("/api/trang-thai"); TRANG_THAI = d;
+  $("#ten-ai").textContent = TEN_AI[d.ai] || d.ai;
+  const v = d.viec || {};
+  $("#viec-hien").textContent = v.dang_chay ? "Đang chạy: " + v.dang_chay : (v.ket_thuc || "Không chạy việc nào");
+  $("#cham-viec").style.background = v.dang_chay ? "#1F5EFF" : "#98A2B3";
+  $("#token-hom-nay").textContent = d.ai_hom_nay?.lan ? `Hôm nay: ${d.ai_hom_nay.lan} lần gọi AI, ${(d.ai_hom_nay.vao+d.ai_hom_nay.ra).toLocaleString("vi")} token` : "";
+  const td = d.tam_dung;
+  $("#dai-do").style.display = td ? "flex" : "none";
+  $("#cham-ai").style.background = td ? "#D92D20" : "#12B76A";
+  if(td){
+    $("#dai-do-chu").textContent = td.ly_do;
+    $("#dai-do-phu").textContent = `Dừng lúc ${td.luc}` + (td.clip_id ? ` · clip ${td.clip_id} đang dở (bước ${td.buoc||""}), đã lưu` : "");
+    const kia = d.ai === "claude_cli" ? "Antigravity" : "Claude";
+    $("#nut-doi-ai").textContent = "Chuyển sang " + kia;
+  }
+  const nk = $("#nhat-ky");
+  if(nk){ const cuoi = nk.scrollTop + nk.clientHeight >= nk.scrollHeight - 10; nk.textContent = (v.nhat_ky||[]).join("\n") || "Chưa có nhật ký."; if(cuoi) nk.scrollTop = nk.scrollHeight; }
+}
+async function tiepTuc(){ baoNhanh("Đang gọi thử AI..."); const d = await api("/api/tiep-tuc", {}); baoNhanh(d.thong_bao || d.loi); capNhat(); }
+async function doiAiKia(){
+  const kia = TRANG_THAI.ai === "claude_cli" ? "antigravity_cli" : "claude_cli";
+  if(!confirm(`Chuyển sang ${TEN_AI[kia]}? Clip đã phân tích giữ nguyên kết quả.`)) return;
+  await api("/api/doi-ai", {ten:kia}); baoNhanh("Đã chuyển sang " + TEN_AI[kia] + ". Bấm Tiếp tục."); capNhat();
+}
+
+// ---------- các trang ----------
+const TRANG = {
+async "dieu-khien"(){
+  const d = TRANG_THAI, c = d.clip || {};
+  return `<div><h1>Bảng điều khiển</h1><p class="mo-ta">Mỗi lúc chạy một việc. Việc nào xong mới sang việc sau.</p></div>
+  <div class="luoi l4">
+    <div class="the"><div class="mo-ta">Clip mới chờ tải</div><div class="so">${c.moi||0}</div></div>
+    <div class="the"><div class="mo-ta">Đã tải, chờ phân tích</div><div class="so">${c.da_tai||0}</div></div>
+    <div class="the"><div class="mo-ta">Đã phân tích</div><div class="so">${c.da_phan_tich||0}</div></div>
+    <div class="the"><div class="mo-ta">Đã dùng trong video</div><div class="so">${c.da_dung||0}</div></div>
+  </div>
+  <div class="the"><h2>Làm từng bước</h2>
+    <div class="hang">
+      <button onclick="viec('quet')">1. Quét YouTube + Dailymotion</button>
+      <button onclick="viec('tai',{so:+prompt('Tải tối đa bao nhiêu clip?','20')||20})">2. Tải clip mới</button>
+      <button onclick="viec('phan_tich',{so:+prompt('Phân tích tối đa bao nhiêu clip?','5')||5})">3. AI phân tích</button>
+      <a href="#bo-ba"><button>4. Chọn bộ 3</button></a>
+      <a href="#kich-ban"><button>5. Kịch bản</button></a>
+      <a href="#xuat"><button class="chinh">6. Đọc giọng và dựng</button></a>
+    </div>
+  </div>
+  <div class="the"><h2>Nhật ký</h2><div id="nhat-ky"></div></div>`;
+},
+async nguon(){
+  const d = TRANG_THAI;
+  const gan = await api("/api/clip?trang_thai=gan_giong");
+  const ds = await api("/api/clip?gioi_han=60");
+  return `<div class="hang" style="justify-content:space-between"><div><h1>Nguồn clip</h1><p class="mo-ta">Tự quét YouTube và Dailymotion, mới trước. Clip đã làm tự bỏ qua.</p></div>
+    <button class="chinh" onclick="viec('quet')">Quét ngay</button></div>
+  <div class="the"><h2>Gửi link tay</h2><div class="hang"><input id="link" style="flex:1;min-width:300px" placeholder="Dán link Reddit, TikTok, Instagram, Facebook, X..."><button onclick="themLink()">Thêm</button></div>
+    <p class="mo-ta">Nút trên trình duyệt: kéo nút này lên thanh dấu trang, khi xem clip thì bấm để gửi sang tool:
+    <a href="${esc(d.bookmarklet)}" style="display:inline-block;padding:4px 12px;background:var(--xanh);color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Gửi sang tool</a></p></div>
+  <div class="the"><h2>Từng nguồn</h2><table><tr><th>Nguồn</th><th>Quét lần cuối</th><th>Đã lùi về tới</th><th>Mới nhất</th><th>Trạng thái</th></tr>
+    ${(d.moc_quet||[]).map(m=>`<tr><td><b>${esc(m.nguon)}</b></td><td>${esc(m.quet_luc||"-")}</td><td>${esc(m.cu_nhat||"-")}</td><td>${esc(m.moi_nhat||"-")}</td><td>${esc(m.ghi_chu)}</td></tr>`).join("") || `<tr><td colspan="5" class="mo-ta">Chưa quét lần nào.</td></tr>`}</table></div>
+  ${gan.length ? `<div class="the"><h2>Gần giống clip cũ, chờ bạn xem (${gan.length})</h2>${gan.map(c=>`<div class="clip-the"><video src="${fileUrl(c.file_video)}" controls preload="none"></video>
+      <div><b>[${c.id}] ${esc(c.tieu_de)}</b><div class="mo-ta">Giống clip ${c.trung_voi}. ${esc(c.url)}</div></div>
+      <div class="hang"><button class="nho" onclick="danhDau(${c.id},'da_tai')">Clip khác, giữ lại</button><button class="nho" onclick="danhDau(${c.id},'trung')">Trùng, bỏ</button></div></div>`).join("")}</div>` : ""}
+  <div class="the"><h2>Clip gần đây</h2>${bangClip(ds)}</div>`;
+},
+async "phan-tich"(){
+  const xong = await api("/api/clip?trang_thai=da_phan_tich&gioi_han=50");
+  const cho = await api("/api/clip?trang_thai=da_tai&gioi_han=50");
+  return `<div class="hang" style="justify-content:space-between"><div><h1>Phân tích</h1><p class="mo-ta">${TEN_AI[TRANG_THAI.ai]||""} xem từng clip một: sàng lọc (1 ảnh ghép) rồi mới phân tích kỹ clip điểm cao.</p></div>
+   <button class="chinh" onclick="viec('phan_tich',{so:+prompt('Phân tích tối đa bao nhiêu clip?','5')||5})">Phân tích tiếp (${cho.length} clip chờ)</button></div>
+  <div class="the"><h2>Nhật ký</h2><div id="nhat-ky"></div></div>
+  <div class="the"><h2>Đã phân tích</h2>${bangClip(xong, true)}</div><div id="chi-tiet"></div>`;
+},
+async "bo-ba"(){
+  const ds = await api("/api/bo-ba");
+  return `<div class="hang" style="justify-content:space-between"><div><h1>Chọn bộ 3 <span class="nhan n-cam">Duyệt 1</span></h1><p class="mo-ta">Mỗi bộ: tranh cãi, hài, quả báo. Tổng khoảng 2–2,5 phút. Bước này không tốn token.</p></div>
+   <button class="chinh" onclick="deXuat()">Đề xuất bộ mới</button></div>
+  ${ds.map(b=>`<div class="the" style="${b.trang_thai==='da_chon'?'border:2px solid var(--xanh)':''}">
+    <div class="hang" style="justify-content:space-between"><h2>Bộ ${b.id} · điểm ${b.diem} ${pill(b.trang_thai==='da_chon'?["Đã chọn","n-lam"]:b.trang_thai==='da_xuat'?["Đã xuất","n-xanh"]:["Đề xuất","n-xam"])}</h2>
+      <div class="hang">${b.trang_thai==='de_xuat'?`<button class="chinh nho" onclick="chonBo(${b.id})">Chọn bộ này</button>`:""}
+      ${b.trang_thai==='da_chon'?`<button class="chinh nho" onclick="viec('viet_kich_ban',{bo_id:${b.id}})">Viết kịch bản</button>`:""}
+      ${b.kich_ban.map(k=>`<a href="#kich-ban/${k.id}"><button class="nho">Kịch bản ${k.id} (${k.trang_thai==='da_duyet'?'đã duyệt':'nháp'})</button></a>`).join("")}</div></div>
+    ${b.clips.map(c=>`<div class="clip-the"><video src="${fileUrl(c.file_video)}" controls preload="none"></video>
+      <div><b style="color:var(--xanh)">Vai ${c.vi_tri} · ${VAI[c.vi_tri]}</b> ${pill(NHAN[c.nhan]||[c.nhan,"n-xam"])}<div><b>[${c.id}] ${esc(c.tieu_de)}</b></div><div class="mo-ta">${esc(c.tom_tat)} · ${Math.round(c.do_dai)}s · điểm ${c.diem}</div></div>
+      ${b.trang_thai!=='da_xuat'?`<button class="nho" onclick="doiClip(${b.id},${c.vi_tri})">Đổi clip</button>`:""}</div>`).join("")}</div>`).join("") || `<div class="the mo-ta">Chưa có bộ nào. Bấm "Đề xuất bộ mới".</div>`}`;
+},
+async "kich-ban"(id){
+  if(!id){
+    const ds = await api("/api/kich-ban");
+    return `<div><h1>Kịch bản <span class="nhan n-cam">Duyệt 2</span></h1><p class="mo-ta">Chọn bộ 3 trước, rồi bấm "Viết kịch bản" ở trang Chọn bộ 3.</p></div>
+      <div class="the"><table><tr><th>Kịch bản</th><th>Bộ</th><th>Trạng thái</th><th>Tạo lúc</th></tr>${ds.map(k=>`<tr><td><a href="#kich-ban/${k.id}">Kịch bản ${k.id}</a></td><td>${k.bo_ba_id}</td><td>${k.trang_thai==='da_duyet'?pill(["Đã duyệt","n-xanh"]):pill(["Nháp","n-xam"])}</td><td>${esc(k.tao_luc)}</td></tr>`).join("") || `<tr><td colspan="4" class="mo-ta">Chưa có.</td></tr>`}</table></div>
+      <div class="the"><h2>Nhật ký</h2><div id="nhat-ky"></div></div>`;
+  }
+  const d = await api("/api/kich-ban/" + id), k = d.noi_dung, g = d.giong || {};
+  const LOAI = {dan:"Dẫn",bong_thoai:"Bóng thoại",chu_hanh_dong:"Chú thích",tieng_dong:"Tiếng động",thoai_goc:"Thoại gốc"};
+  return `<div class="hang" style="justify-content:space-between"><div><h1>Kịch bản ${id} ${d.trang_thai==='da_duyet'?pill(["Đã duyệt","n-xanh"]):pill(["Nháp","n-cam"])}</h1>
+    <p class="mo-ta" style="font-size:16px"><b style="color:#E11D2E">${esc(k.tieu_de.dong1)}</b> / <b style="color:#B8860B">${esc(k.tieu_de.dong2)}</b></p></div>
+    <div class="hang">${d.trang_thai!=='da_duyet'?`<button class="chinh" onclick="duyet(${id})">Duyệt</button>`:`<a href="#xuat"><button class="chinh">Sang đọc giọng và dựng</button></a>`}</div></div>
+  ${(k.canh_bao||[]).length?`<div class="the cho-kiem-tra"><h2>Cần bạn kiểm tra</h2><ul>${k.canh_bao.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+  ${k.clip.map(cl=>`<div class="the"><h2>Clip ${cl.vi_tri} · ${VAI[cl.vi_tri]} · đoạn ${cl.doan_cat[0]}–${cl.doan_cat[1]}s</h2>
+    <table><tr><th>Số</th><th>Giây</th><th>Loại</th><th>Giọng / bên</th><th>Tiếng Hàn / tiếng Việt</th><th></th></tr>
+    ${cl.cau.map(c=>`<tr class="${c.can_kiem_tra?'cho-kiem-tra':''}"><td>${c.so}</td><td>${c.t}</td><td>${LOAI[c.loai]||c.loai}</td>
+      <td>${esc(c.giong || ((c.ben||"") + (c.suy_doan?" (속마음)":"")))}</td>
+      <td><div class="ko" lang="ko">${esc(c.ko)}</div><div class="vi">${esc(c.vi)}</div>${c.can_kiem_tra?`<div class="vi" style="color:#B54708">⚠ ${esc(c.can_kiem_tra)}</div>`:""}
+        ${g[c.so]?`<audio controls preload="none" src="${fileUrl(g[c.so].file)}" style="height:30px;margin-top:4px"></audio>${g[c.so].van_de?`<div class="vi" style="color:#B54708">${esc(g[c.so].van_de)}</div>`:""}`:""}</td>
+      <td><div class="hang"><button class="nho" onclick="suaAi(${id},'${c.so}')">Sửa bằng AI</button><button class="nho" onclick="suaTay(${id},'${c.so}')">Sửa tay</button></div></td></tr>`).join("")}</table></div>`).join("")}
+  <div class="the"><h2>Caption</h2><p>${esc(k.caption)}</p><p class="mo-ta">${esc((k.hashtag||[]).join(" "))}</p></div>
+  <div class="the"><h2>Nhật ký</h2><div id="nhat-ky"></div></div>`;
+},
+async giong(){
+  const ds = await api("/api/giong");
+  return `<div class="hang" style="justify-content:space-between"><div><h1>Giọng</h1><p class="mo-ta">Tạo mẫu theo mô tả, nghe rồi chọn một bản để lưu thành giọng cố định. Sửa mô tả trong config.toml.</p></div>
+    <button onclick="viec('tao_mau',{ten:'tat-ca'})">Tạo mẫu cho cả dàn</button></div>
+  <div class="the"><table><tr><th>Giọng</th><th>Mô tả</th><th>Hồ sơ</th><th>Mẫu đã tạo</th><th></th></tr>
+  ${ds.map(x=>`<tr><td><b>${esc(x.ten)}</b></td><td class="mo-ta">${esc(x.mo_ta)}</td><td>${x.co_ho_so?pill(["Đã có","n-xanh"]):pill(["Chưa có","n-cam"])}</td>
+    <td>${x.mau.map((m,i)=>`<div class="hang"><audio controls preload="none" src="${fileUrl(m)}" style="height:30px"></audio><button class="nho" onclick="viec('chon_mau',{ten:'${x.ten}',so:${+m.match(/_(\d+)\.wav$/)[1]}})">Chọn mẫu ${m.match(/_(\d+)\.wav$/)[1]}</button></div>`).join("") || '<span class="mo-ta">-</span>'}</td>
+    <td><button class="nho" onclick="viec('tao_mau',{ten:'${x.ten}'})">Tạo mẫu</button></td></tr>`).join("")}</table></div>
+  <div class="the"><h2>Nhật ký</h2><div id="nhat-ky"></div></div>`;
+},
+async xuat(){
+  const ds = await api("/api/kich-ban");
+  const duyet = ds.filter(k=>k.trang_thai==='da_duyet');
+  return `<div><h1>Xuất và lịch sử</h1><p class="mo-ta">Đọc giọng, dựng thử 30 giây, rồi dựng cả video. Kết quả nằm trong du_lieu\\xuat\\.</p></div>
+  <div class="the"><table><tr><th>Kịch bản</th><th>Việc</th><th>Video</th></tr>
+  ${duyet.map(k=>`<tr><td><a href="#kich-ban/${k.id}">Kịch bản ${k.id}</a></td>
+     <td><div class="hang"><button class="nho" onclick="viec('doc',{kb_id:${k.id}})">1. Đọc giọng</button><button class="nho" onclick="viec('dung',{kb_id:${k.id},den:30})">2. Dựng thử 30 giây</button><button class="nho chinh" onclick="viec('dung',{kb_id:${k.id}})">3. Dựng cả video</button></div></td>
+     <td style="width:260px">${k.video?`<video src="${fileUrl(k.video)}" controls preload="none"></video>`:'<span class="mo-ta">Chưa dựng</span>'}</td></tr>`).join("") || `<tr><td colspan="3" class="mo-ta">Chưa có kịch bản đã duyệt.</td></tr>`}</table></div>
+  <div class="the"><h2>Nhật ký</h2><div id="nhat-ky"></div></div>`;
+},
+async "cai-dat"(){
+  const ai = TRANG_THAI.ai;
+  const lua = (ten, lenh) => `<label class="the" style="cursor:pointer;${ai===ten?'border:2px solid var(--xanh);background:#F5F8FF':''}">
+      <div class="hang"><input type="radio" name="ai" ${ai===ten?'checked':''} onchange="chonAi('${ten}')"><b style="font-size:16px">${TEN_AI[ten]}</b>${ai===ten?pill(["Đang dùng","n-lam"]):""}</div>
+      <p class="mo-ta">Lệnh gọi: <code>${lenh}</code></p><button class="nho" onclick="event.preventDefault();viec('thu_ai',{ten:'${ten}'})">Kiểm tra</button></label>`;
+  return `<div><h1>Cài đặt</h1><p class="mo-ta">Các cài đặt khác (key YouTube, từ khóa, giọng, ngưỡng điểm) sửa trong file config.toml.</p></div>
+  <div class="the"><h2>AI phân tích video</h2><p class="mo-ta">Chọn 1 trong 2. Khi AI đang dùng hết lượt, tool dừng và không tự đổi AI.</p>
+    <div class="luoi l2">${lua("antigravity_cli","agy -p")}${lua("claude_cli","claude -p --output-format json")}</div></div>
+  <div class="the"><h2>Nhật ký</h2><div id="nhat-ky"></div></div>`;
+},
+};
+
+function bangClip(ds, coXem){
+  if(!ds.length) return `<p class="mo-ta">Chưa có clip.</p>`;
+  return `<table><tr><th>Số</th><th>Clip</th><th>Nguồn</th><th>Dài</th><th>Nhãn</th><th>Trạng thái</th><th>Vai · điểm</th></tr>${ds.map(c=>`<tr>
+    <td>${c.id}</td><td>${coXem?`<a href="#" onclick="xemClip(${c.id});return false">${esc(c.tieu_de)}</a>`:`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.tieu_de)}</a>`}<div class="vi">${esc(c.ly_do_nhan||"")}</div></td>
+    <td>${esc(c.nen_tang)}${c.cach_vao==='gui_tay'?' · gửi tay':''}</td><td>${c.do_dai?Math.round(c.do_dai)+'s':'-'}</td>
+    <td>${pill(NHAN[c.nhan]||[c.nhan,"n-xam"])}</td><td>${pill(TT[c.trang_thai]||[c.trang_thai,"n-xam"])}</td><td>${c.vai?VAI[c.vai]+' · '+(c.diem_ai??''):'-'}</td></tr>`).join("")}</table>`;
+}
+async function xemClip(id){
+  const d = await api("/api/clip/" + id), b = d.B || {}, c = d.clip;
+  $("#chi-tiet").innerHTML = `<div class="the"><h2>[${id}] ${esc(c.tieu_de)}</h2><div class="luoi l2">
+    <div><video src="${fileUrl(c.file_video)}" controls></video><p class="mo-ta">${esc(d.A?.tom_tat||"")}</p></div>
+    <div><b>Diễn biến</b><ul>${(b.dien_bien||[]).map(x=>`<li>${x.t}s: ${esc(x.mo_ta)}</li>`).join("")}</ul>
+    <b>Các bên</b><ul>${(b.cac_ben||[]).map(x=>`<li><b>${esc(x.nhan)}</b> (${esc(x.mo_ta)}): ${esc(x.lap_luan)} <span class="vi">[${esc(x.can_cu)}]</span></li>`).join("")}</ul>
+    ${(b.khong_chac||[]).length?`<b style="color:#B54708">Chưa chắc</b><ul>${b.khong_chac.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    ${(b.logo||[]).length?`<p>Logo: ${esc(b.logo.join(", "))}</p>`:""}</div></div></div>`;
+  $("#chi-tiet").scrollIntoView({behavior:"smooth"});
+}
+async function themLink(){ const d = await api("/api/them-link", {url:$("#link").value}); baoNhanh(d.thong_bao||d.loi); $("#link").value=""; veTrang(); }
+async function danhDau(id, tt){ await api(`/api/clip/${id}/trang-thai`, {trang_thai:tt}); veTrang(); }
+async function deXuat(){ const d = await api("/api/bo-ba/de-xuat", {}); if(d.thieu?.length) baoNhanh("Thiếu clip cho: " + d.thieu.join(", ")); veTrang(); }
+async function chonBo(id){ await api("/api/bo-ba/chon", {id}); veTrang(); }
+async function doiClip(id, vt){ const c = prompt(`Số clip mới cho vị trí ${vt} (xem số ở trang Phân tích):`); if(!c) return; const d = await api("/api/bo-ba/doi", {id, vi_tri:vt, clip_id:+c}); baoNhanh(d.thong_bao||d.loi); veTrang(); }
+async function duyet(id){ await api("/api/kich-ban/duyet", {id}); veTrang(); }
+async function suaAi(id, so){ const y = prompt(`Muốn AI sửa câu ${so} thế nào?`); if(y) viec("sua_cau", {kb_id:id, so, yeu_cau:y}); }
+async function suaTay(id, so){
+  const ko = prompt(`Câu tiếng Hàn mới cho câu ${so}:`); if(!ko) return;
+  const vi = prompt("Nghĩa tiếng Việt (có thể bỏ trống):") || null;
+  const d = await api("/api/kich-ban/sua-tay", {id, so, ko, vi});
+  baoNhanh(d.loi?.length ? "Chưa lưu: " + d.loi.join("; ") : "Đã lưu"); veTrang();
+}
+async function chonAi(ten){ await api("/api/doi-ai", {ten}); await capNhat(); veTrang(); }
+
+async function veTrang(){
+  const [ten, tham_so] = (location.hash.slice(1) || "dieu-khien").split("/");
+  document.querySelectorAll("#menu a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + ten));
+  const f = TRANG[ten] || TRANG["dieu-khien"];
+  $("#noi-dung").innerHTML = await f(tham_so);
+  capNhat();
+}
+window.addEventListener("hashchange", veTrang);
+capNhat().then(veTrang);
+setInterval(capNhat, 2000);
+</script>
+</body>
+</html>

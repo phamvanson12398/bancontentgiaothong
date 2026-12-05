@@ -75,7 +75,7 @@ Dựng video dùng FFmpeg cộng với ảnh phủ vẽ bằng PIL. Hiệu ứng
 
 ## 4. Thứ tự code (6 giai đoạn)
 
-**Tiến độ:** GĐ 0–5 đã có code và test (GĐ 4 test bằng engine giọng giả; OmniVoice thật cần thử trên máy có GPU). Còn GĐ 6: giao diện web.
+**Tiến độ:** GĐ 0–6 đã có code và test bằng AI giả, engine giọng giả và nguồn giả. Còn lại: chạy thử thật trên máy Windows (agy/claude, OmniVoice và Whisper trên GPU, key YouTube).
 
 Mỗi giai đoạn chạy được bằng dòng lệnh và có kết quả xem được ngay, rồi mới sang giai đoạn sau. Giao diện web làm sau cùng, khi các bước đã chạy ổn.
 

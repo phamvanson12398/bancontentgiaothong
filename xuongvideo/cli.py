@@ -85,7 +85,7 @@ def lenh_phan_tich(cfg, a):
 
     csdl, ct = _mo(cfg)
     ct.kiem_tra()
-    ai = tao_ai(cfg, a.ai)
+    ai = tao_ai(cfg, a.ai, csdl)
     print(f"AI: {ai.ten} {ai.model}".strip())
     d = phan_tich_hang_doi(csdl, cfg, ai, ct, a.so)
     print(f"\nXong {d['xong']}, điểm thấp {d['diem_thap']}, loại {d['loai']}, lỗi {d['loi']}")
@@ -145,7 +145,7 @@ def lenh_kich_ban(cfg, a):
         from .ai.chon import tao_ai
 
         ct.kiem_tra()
-        ai = tao_ai(cfg, a.ai)
+        ai = tao_ai(cfg, a.ai, csdl)
         print(f"Đang viết kịch bản cho bộ {a.so} bằng {ai.ten}...")
         kb_id = kich_ban.viet(csdl, cfg, ai, ct, int(a.so))
         f = kich_ban.xuat_ban_doc(csdl, cfg, kb_id)
@@ -162,7 +162,7 @@ def lenh_kich_ban(cfg, a):
         if not (a.cau and a.noi_dung):
             print('Cách dùng: kich-ban sua <số kịch bản> --cau 1.3 --noi-dung "yêu cầu sửa"')
             return
-        moi = kich_ban.sua_cau(csdl, cfg, tao_ai(cfg, a.ai), ct, int(a.so), a.cau, a.noi_dung)
+        moi = kich_ban.sua_cau(csdl, cfg, tao_ai(cfg, a.ai, csdl), ct, int(a.so), a.cau, a.noi_dung)
         print(f"Câu {a.cau} mới: {moi['ko']}\n  ({moi.get('vi', '')})")
     elif a.viec == "sua-tay":
         if not (a.cau and a.noi_dung):
@@ -225,7 +225,7 @@ def lenh_doc(cfg, a):
     if r[0] != "da_duyet":
         print(f"Kịch bản {a.kb} chưa duyệt. Gõ: python -m xuongvideo kich-ban duyet {a.kb}")
         return
-    ai = tao_ai(cfg, a.ai)
+    ai = tao_ai(cfg, a.ai, csdl)
 
     def rut_gon(so, cho_giay):
         am_tiet = max(4, int(cho_giay * cfg["kich_ban"]["am_tiet_moi_giay"] * 0.95))
@@ -262,7 +262,11 @@ def lenh_may_chu(cfg, a):
 
     csdl, _ = _mo(cfg)
     srv = tao_may_chu(cfg, csdl.conn.execute("PRAGMA database_list").fetchone()[2], a.cong)
-    print(f"Mở http://127.0.0.1:{srv.server_address[1]}/ để lấy nút 'Gửi sang tool'. Ctrl+C để tắt.")
+    dia_chi = f"http://127.0.0.1:{srv.server_address[1]}/"
+    print(f"Giao diện: {dia_chi}  (để cửa sổ này mở; Ctrl+C để tắt)")
+    if not getattr(a, "khong_mo", False):
+        import webbrowser
+        webbrowser.open(dia_chi)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
@@ -292,7 +296,7 @@ def lenh_tiep_tuc(cfg, a):
     if not ct.dang_dung():
         print("Tool không bị dừng.")
         return
-    ai = tao_ai(cfg, a.ai)
+    ai = tao_ai(cfg, a.ai, csdl)
     print(f"Đang gọi thử {ai.ten}...")
     if ct.tiep_tuc(ai.thu):
         print("Được rồi, tool chạy tiếp từ chỗ dừng.")
@@ -303,7 +307,8 @@ def lenh_tiep_tuc(cfg, a):
 def lenh_thu_ai(cfg, a):
     from .ai.chon import tao_ai
 
-    ai = tao_ai(cfg, a.ai)
+    csdl, _ = _mo(cfg)
+    ai = tao_ai(cfg, a.ai, csdl)
     print(f"Gọi thử {ai.ten}...")
     try:
         print("OK" if ai.thu() else "AI trả lời nhưng không đúng mẫu")
@@ -330,9 +335,11 @@ def main(argv=None):
     d = sp.add_parser("tai", help="tải clip mới và kiểm tra trùng")
     d.add_argument("--so", type=int, default=20, help="tải tối đa bao nhiêu clip")
     d.set_defaults(f=lenh_tai)
-    m = sp.add_parser("may-chu", help="bật nút 'Gửi sang tool' cho trình duyệt")
-    m.add_argument("--cong", type=int)
-    m.set_defaults(f=lenh_may_chu)
+    for ten in ("giao-dien", "may-chu"):
+        m = sp.add_parser(ten, help="mở giao diện web (kèm nút 'Gửi sang tool')")
+        m.add_argument("--cong", type=int)
+        m.add_argument("--khong-mo", dest="khong_mo", action="store_true", help="không tự mở trình duyệt")
+        m.set_defaults(f=lenh_may_chu)
     pt = sp.add_parser("phan-tich", help="AI phân tích từng clip đã tải (mới trước)")
     pt.add_argument("--so", type=int, help="phân tích tối đa bao nhiêu clip")
     pt.add_argument("--ai", choices=["antigravity_cli", "claude_cli", "gia"], help="dùng AI khác cài đặt cho lần này")

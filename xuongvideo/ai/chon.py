@@ -4,9 +4,20 @@ from __future__ import annotations
 from .base import AI
 
 
-def tao_ai(cfg: dict, ten: str | None = None) -> AI:
+KHOA_AI = "ai_dang_dung"  # lựa chọn AI từ giao diện (ghi đè config.toml)
+
+
+def ten_ai(cfg: dict, csdl=None) -> str:
+    if csdl is not None:
+        ten = csdl.doc(KHOA_AI)
+        if ten:
+            return ten
+    return cfg["ai"]["nha_cung_cap"]
+
+
+def tao_ai(cfg: dict, ten: str | None = None, csdl=None) -> AI:
     a = cfg["ai"]
-    ten = ten or a["nha_cung_cap"]
+    ten = ten or ten_ai(cfg, csdl)
     mau = a["mau_loi_het_luot"]
     if ten == "antigravity_cli":
         from .agy import AIAntigravity

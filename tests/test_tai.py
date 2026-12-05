@@ -52,7 +52,10 @@ def test_nut_gui_sang_tool(cfg, csdl, monkeypatch):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     cong = srv.server_address[1]
     trang = urllib.request.urlopen(f"http://127.0.0.1:{cong}/").read().decode()
-    assert "Gửi sang tool" in trang and "javascript:" in trang
+    assert "Gửi sang tool" in trang
+    import json
+    tt = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{cong}/api/trang-thai").read())
+    assert tt["bookmarklet"].startswith("javascript:")
     r = urllib.request.urlopen(f"http://127.0.0.1:{cong}/gui?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Fa%2Fcomments%2Fabc%2F").read().decode()
     assert "Đã thêm" in r and "window.close" in r
     srv.shutdown()

@@ -69,7 +69,7 @@ Trong `config.toml` bạn cũng sửa được từ khóa tìm kiếm, độ dà
 | Thêm link tay | `python -m xuongvideo them "https://www.reddit.com/r/..."` |
 | Tải clip mới (mới đăng trước) và kiểm tra trùng | `python -m xuongvideo tai --so 20` |
 | Xem tình hình | `python -m xuongvideo trang-thai` |
-| Bật nút "Gửi sang tool" | `python -m xuongvideo may-chu` |
+| Mở giao diện web (có nút "Gửi sang tool") | `python -m xuongvideo giao-dien` |
 
 Mỗi lần `quet`: lấy clip mới đăng kể từ lần trước, rồi lùi thêm vài trang về quá khứ. Chạy nhiều lần thì lùi dần tới hết lịch sử. Clip đã có (đã dùng, đã phân tích, bị loại) thì bỏ qua.
 
@@ -77,8 +77,8 @@ Clip tải về nằm ở `du_lieu\clip\<số>\video.mp4`.
 
 ### Nút "Gửi sang tool"
 
-1. Chạy `python -m xuongvideo may-chu`, để cửa sổ đó mở.
-2. Mở trình duyệt vào `http://127.0.0.1:8765/`.
+1. Chạy `python -m xuongvideo giao-dien`, để cửa sổ đó mở. Trình duyệt tự mở `http://127.0.0.1:8765/`.
+2. Vào trang **Nguồn clip**.
 3. Kéo nút xanh **Gửi sang tool** lên thanh dấu trang (bấm Ctrl+Shift+B nếu chưa thấy thanh này).
 4. Khi xem một clip trên Reddit, TikTok, Instagram, Facebook hoặc X, bấm nút đó. Một cửa sổ nhỏ hiện "Đã thêm vào hàng đợi" rồi tự đóng.
 
@@ -168,8 +168,6 @@ python -m xuongvideo kich-ban duyet 1
 
 ## 8. Giọng đọc (giai đoạn 4)
 
-> **Lưu ý giấy phép:** code OmniVoice là Apache-2.0, nhưng một số trang ghi trọng số model là **CC-BY-NC 4.0 (không dùng thương mại)**. Trước khi đăng video kiếm tiền, mở trang huggingface.co/k2-fsa/OmniVoice xem mục License. Nếu đúng là cấm thương mại thì báo mình để đổi sang engine giọng khác; tool đã tách riêng phần này nên đổi không ảnh hưởng chỗ khác.
-
 ### Cài (một lần, cần card NVIDIA)
 
 ```powershell
@@ -234,6 +232,31 @@ Tuỳ chọn trong `config.toml`, mục `[dung]`: `crf` (chất lượng), `pres
 
 Nếu có cài `ultralytics` (`pip install ultralytics`), tool dùng YOLO để chỉnh hộp khoanh cho khớp xe/người chính xác hơn. Không cài vẫn chạy được.
 
-## 10. Báo lỗi
+## 10. Giao diện web (giai đoạn 6)
+
+Mọi bước ở trên đều bấm được trên giao diện, không cần gõ lệnh.
+
+```powershell
+python -m xuongvideo giao-dien
+```
+
+Trình duyệt tự mở `http://127.0.0.1:8765/`. Để cửa sổ PowerShell mở suốt lúc dùng; đóng nó là tắt tool. Muốn không tự mở trình duyệt thì thêm `--khong-mo`; đổi cổng thì thêm `--cong 9000`.
+
+| Trang | Làm gì |
+|---|---|
+| Bảng điều khiển | Số clip từng trạng thái, 6 nút làm từng bước, nhật ký đang chạy |
+| Nguồn clip | Quét, tải, dán link tay, nút "Gửi sang tool", mốc quét từng từ khóa, danh sách clip |
+| Phân tích | Chạy AI phân tích, xem kết quả từng clip, loại hoặc trả clip về hàng đợi |
+| Chọn bộ 3 | Đề xuất bộ 3, chọn một bộ, đổi một clip trong bộ |
+| Kịch bản | Viết kịch bản, sửa từng câu bằng AI hoặc sửa tay, duyệt. Câu cần bạn kiểm tra tô vàng |
+| Giọng | Tạo mẫu giọng, nghe thử, chọn mẫu cho từng giọng |
+| Xuất và lịch sử | Đọc giọng, dựng thử 30 giây, dựng cả video, xem video đã xuất |
+| Cài đặt | Chọn AI (Antigravity hoặc Claude), bấm Kiểm tra để thử AI. Cài đặt khác sửa trong `config.toml` |
+
+- Mỗi lúc tool chạy **một việc**. Đang chạy thì bấm việc khác sẽ báo "đang bận".
+- **Khi AI hết lượt:** một dải đỏ hiện trên mọi trang, ghi AI nào hết lượt và clip nào đang dở (đã lưu). Bấm **Tiếp tục** khi đã có lượt lại, hoặc **Chuyển sang Claude/Antigravity** để làm tiếp bằng AI kia. Lúc dải đỏ còn hiện thì tool không nhận việc mới.
+- AI chọn trên giao diện được nhớ lại, và các lệnh dòng lệnh cũng dùng AI đó (trừ khi gõ `--ai`).
+
+## 11. Báo lỗi
 
 Gửi cho mình lệnh đã gõ và khoảng 10 dòng cuối của lỗi là đủ.
