@@ -66,8 +66,13 @@ def dat_lai_loi(csdl: CSDL) -> int:
 
 def tai_hang_doi(csdl: CSDL, cfg: dict, gioi_han: int = 20, tai=tai_video, van_tay=tinh_van_tay, bao=print) -> dict:
     """Tải các clip mới (mới đăng trước). Trùng clip đã có thì đánh dấu bỏ qua."""
+    from ..sources.chung import loc_lai
+
     goc = Path(cfg["chung"]["thu_muc_du_lieu"]) / "clip"
     dem = {"da_tai": 0, "trung": 0, "gan_giong": 0, "loi": 0}
+    so = loc_lai(csdl, cfg)  # không tải clip không phải giao thông còn sót trong hàng đợi
+    if so:
+        bao(f"  Lọc lại hàng đợi: loại {so} clip không phải giao thông")
     for c in csdl.hang_doi(MOI, gioi_han):
         thu_muc = goc / str(c["id"])
         try:

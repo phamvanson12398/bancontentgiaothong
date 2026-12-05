@@ -29,7 +29,7 @@ def test_tai_va_nhan_ra_dang_lai(cfg, csdl, tmp_path):
     _video(khac, nguon="smptebars")
     nguon = {"u1": goc, "u2": dang_lai, "u3": khac}
     for i, u in enumerate(nguon, 1):
-        luu_clip(csdl, cfg, ClipTimThay("youtube", u, u, ngay_dang=f"2026-01-0{i}T00:00:00Z", do_dai=12), KetQuaQuet())
+        luu_clip(csdl, cfg, ClipTimThay("youtube", u, u, tieu_de="Car cuts me off", ngay_dang=f"2026-01-0{i}T00:00:00Z", do_dai=12), KetQuaQuet())
 
     def tai_gia(url, thu_muc):
         thu_muc.mkdir(parents=True, exist_ok=True)
@@ -65,7 +65,7 @@ def test_thieu_curl_cffi_khong_danh_dau_hong(cfg, csdl):
     from xuongvideo.db import LOI, MOI
     from xuongvideo.media.tai import dat_lai_loi
     for i in range(3):
-        luu_clip(csdl, cfg, ClipTimThay("dailymotion", f"x{i}", f"https://www.dailymotion.com/video/x{i}", tieu_de=f"c{i}", do_dai=30), KetQuaQuet())
+        luu_clip(csdl, cfg, ClipTimThay("dailymotion", f"x{i}", f"https://www.dailymotion.com/video/x{i}", tieu_de=f"Dashcam crash {i}", do_dai=30), KetQuaQuet())
 
     def tai_loi(url, thu_muc):
         raise RuntimeError("\x1b[0;31mERROR:\x1b[0m [dailymotion] x0: The extractor is attempting impersonation, but none of these impersonate targets are available")

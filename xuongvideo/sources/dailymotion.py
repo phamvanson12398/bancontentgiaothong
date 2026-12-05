@@ -9,7 +9,9 @@ import requests
 from .chung import ClipTimThay, NguonTuQuet
 
 API = "https://api.dailymotion.com/videos"
-TRUONG = "id,title,description,created_time,duration,views_total,owner.username,url,country,language"
+TRUONG = "id,title,description,tags,channel,created_time,duration,views_total,owner.username,url,country,language"
+# Chuyên mục Dailymotion chắc chắn không phải clip giao thông thật
+CHUYEN_MUC_LOAI = {"music", "videogames", "kids", "shortfilms"}
 
 
 def _iso(ts: int) -> str:
@@ -49,7 +51,9 @@ class Dailymotion(NguonTuQuet):
             nguoi_dang=it.get("owner.username") or "", ngay_dang=_iso(it["created_time"]) if it.get("created_time") else None,
             do_dai=float(it["duration"]) if it.get("duration") is not None else None,
             luot_xem=it.get("views_total"), quoc_gia=it.get("country"),
-            them={"ngon_ngu": it.get("language")},
+            them={"ngon_ngu": it.get("language"), "the": it.get("tags") or [], "chuyen_muc": it.get("channel"),
+                  "loai_vi": f"Chuyên mục Dailymotion '{it.get('channel')}', không phải giao thông"
+                  if it.get("channel") in CHUYEN_MUC_LOAI else ""},
         ) for it in d.get("list", [])]
         # Dailymotion chỉ cho xem khoảng 1.000 kết quả mỗi lần tìm; sau đó lùi mốc thời gian.
         con = d.get("has_more") and so_trang * 100 < 1000

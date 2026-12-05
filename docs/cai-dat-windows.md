@@ -86,6 +86,10 @@ Trong `config.toml` bạn cũng sửa được từ khóa tìm kiếm, độ dà
 
 Mỗi lần `quet`: lấy clip mới đăng kể từ lần trước, rồi lùi thêm vài trang về quá khứ. Chạy nhiều lần thì lùi dần tới hết lịch sử. Clip đã có (đã dùng, đã phân tích, bị loại) thì bỏ qua.
 
+**Lọc clip không phải giao thông (không tốn AI):** clip tự quét phải có ít nhất một từ về xe, đường trong tiêu đề, mô tả hoặc thẻ (`tu_giao_thong` trong `config.toml`, mục `[nhan]`). Có từ như game, GTA, BeamNG, nhạc, trailer trong tiêu đề hoặc thẻ (`tu_khong_lien_quan`) thì loại. YouTube bỏ thể loại Âm nhạc và Trò chơi; Dailymotion bỏ chuyên mục nhạc, game, trẻ em, phim ngắn. Clip bị loại vẫn nằm trong danh sách với lý do, để lần sau không quét lại. Mỗi lần quét hoặc tải, tool lọc lại cả hàng đợi cũ. Link bạn tự gửi thì không bị lọc.
+
+Thấy clip linh tinh lọt qua: thêm từ trong tiêu đề của nó vào `tu_khong_lien_quan`. Thấy từ khóa tìm kiếm nào hay ra rác: sửa `tu_khoa` cho cụ thể hơn (vd `road rage` → `road rage dashcam`).
+
 Clip tải về nằm ở `du_lieu\clip\<số>\video.mp4`.
 
 ### Nút "Gửi sang tool"

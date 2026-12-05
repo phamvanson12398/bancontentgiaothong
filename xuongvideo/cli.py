@@ -34,8 +34,13 @@ def lenh_khoi_tao(cfg, a):
 def lenh_quet(cfg, a):
     from .sources.chung import HetHanMucNguon
 
+    from .sources.chung import loc_lai
+
     csdl, ct = _mo(cfg)
     ct.kiem_tra()
+    so = loc_lai(csdl, cfg)
+    if so:
+        print(f"Lọc lại hàng đợi: loại {so} clip không phải giao thông")
     nguon = []
     if cfg["nguon"]["youtube"]["bat"] and a.nguon in (None, "youtube"):
         from .sources.youtube import YouTube

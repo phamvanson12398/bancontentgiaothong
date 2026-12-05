@@ -25,13 +25,31 @@ tu_khoa = ["dashcam fail", "road rage dashcam", "instant karma driver", "bad dri
 
 [nguon.dailymotion]
 bat = true
-tu_khoa = ["dashcam accident", "road rage", "accident caméra embarquée", "Dashcam Unfall"]
+tu_khoa = ["dashcam accident", "road rage dashcam", "accident caméra embarquée", "Dashcam Unfall"]
 
 [nhan]
 # Chủ bản quyền: thấy tên này trong kênh / tiêu đề / mô tả thì gắn nhãn cam (vẫn dùng, không che logo).
 chu_ban_quyen = ["viralhog", "newsflare", "jukin", "storyful", "caters", "fox news", "cnn", "nbc", "abc news", "cbs", "bbc", "sky news", "itv", "rtl", "tvn24"]
 # Thấy những từ này thì gắn nhãn đỏ (loại).
 tu_loai = ["gore", "graphic", "fatal", "dead body", "blood", "bodycam shooting"]
+# Clip tự quét phải có ít nhất 1 từ giao thông trong tiêu đề / mô tả / thẻ, nếu không thì loại.
+tu_giao_thong = [
+  "dashcam", "dash cam", "dash-cam", "car", "cars", "driver", "drivers", "driving", "road", "traffic", "highway", "freeway",
+  "motorway", "interstate", "intersection", "roundabout", "lane", "crash", "collision", "brake check", "road rage",
+  "truck", "trucker", "semi", "bus", "taxi", "uber", "motorcycle", "motorbike", "biker", "cyclist", "bike lane", "scooter",
+  "pedestrian", "crosswalk", "parking", "parked", "tailgating", "overtake", "overtaking", "speeding", "red light",
+  "police chase", "pursuit", "traffic stop", "tesla", "suv", "pickup", "vehicle", "near miss", "hit and run", "insurance scam",
+  "autofahrer", "unfall", "autobahn", "verkehr", "lkw", "wideorejestrator", "kierowca", "kierowcy", "samochód", "drogowy",
+  "caméra embarquée", "voiture", "conducteur", "route", "accidente", "coche", "conductor", "tráfico", "incidente stradale",
+  "automobilista", "dashcam italia", "видеорегистратор", "дтп",
+]
+# Thấy những từ này thì loại vì thường không phải clip giao thông thật (game, phim, nhạc...).
+tu_khong_lien_quan = [
+  "gta", "beamng", "roblox", "minecraft", "fortnite", "simulator", "gameplay", "game", "gaming", "ps5", "xbox", "mod",
+  "trailer", "movie", "cartoon", "anime", "animation", "music video", "song", "lyrics",
+  "remix", "karaoke", "toy", "toys", "rc car", "lego", "unboxing", "review", "tutorial", "how to", "asmr", "prank",
+  "podcast", "interview", "live stream", "livestream", "car wash", "detailing", "for sale",
+]
 
 [may_chu]
 cong = 8765                       # cổng của nút "Gửi sang tool"

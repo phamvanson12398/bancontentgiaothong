@@ -2,7 +2,7 @@ from PIL import Image, ImageDraw
 
 from xuongvideo.db import LOAI, MOI
 from xuongvideo.media.van_tay import _cat_giua, dhash, khoang_cach, so_sanh
-from xuongvideo.sources.chung import ClipTimThay, NguonTuQuet
+from xuongvideo.sources.chung import ClipTimThay, KetQuaQuet, NguonTuQuet, luu_clip
 from xuongvideo.sources.link_tay import chuan_hoa, them_link
 from xuongvideo.sources.nhan import gan_nhan
 from xuongvideo.sources.youtube import YouTube, doi_do_dai
@@ -30,7 +30,7 @@ class NguonGia(NguonTuQuet):
         p = token or 0
         phan = ds[p * 5:(p + 1) * 5]
         con = p < 1 and len(ds) > (p + 1) * 5
-        return [ClipTimThay("gia", d, f"u/{d}", ngay_dang=d, do_dai=30) for d in phan], (p + 1 if con else None)
+        return [ClipTimThay("gia", d, f"u/{d}", tieu_de="dashcam " + d, ngay_dang=d, do_dai=30) for d in phan], (p + 1 if con else None)
 
 
 def _ngay(i):
@@ -132,3 +132,24 @@ def test_van_tay():
     assert so_sanh(vt(b), 31.0, cu) == ("trung", 1)
     assert so_sanh(vt(b), 90.0, cu) == (None, None)  # độ dài khác xa
     assert so_sanh(vt(c), 30.0, cu)[0] is None
+
+
+def test_loc_clip_khong_phai_giao_thong(cfg, csdl):
+    from xuongvideo.db import LOAI, MOI
+    from xuongvideo.sources.chung import loc_lai
+    from xuongvideo.sources.nhan import la_giao_thong
+    assert la_giao_thong(cfg, "Idiot driver brake checks a truck on I-95")[0]
+    assert la_giao_thong(cfg, "Wideorejestrator - kierowca BMW")[0]
+    assert not la_giao_thong(cfg, "Road rage - official music video")[0]
+    assert not la_giao_thong(cfg, "Realistic crashes #12", the="beamng drive")[0]
+    assert not la_giao_thong(cfg, "My cat does a backflip")[0]
+    kq = KetQuaQuet()
+    a = luu_clip(csdl, cfg, ClipTimThay("youtube", "ok", "u/ok", tieu_de="Dashcam: driver runs red light"), kq)
+    b = luu_clip(csdl, cfg, ClipTimThay("youtube", "game", "u/g", tieu_de="GTA 5 road rage"), kq)
+    c = luu_clip(csdl, cfg, ClipTimThay("dailymotion", "nhac", "u/n", tieu_de="Dashcam", them={"loai_vi": "Chuyên mục music"}), kq)
+    d = luu_clip(csdl, cfg, ClipTimThay("reddit", "tay", "u/t", tieu_de="lol"), kq, cach_vao="gui_tay")
+    tt = {i: csdl.lay_clip(i)["trang_thai"] for i in (a, b, c, d)}
+    assert tt == {a: MOI, b: LOAI, c: LOAI, d: MOI}  # link gửi tay không bị lọc
+    # clip cũ lọt vào hàng đợi trước khi có bộ lọc: lọc lại
+    csdl.sua_clip(b, trang_thai=MOI)
+    assert loc_lai(csdl, cfg) == 1 and csdl.lay_clip(b)["trang_thai"] == LOAI

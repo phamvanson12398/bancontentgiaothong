@@ -1,10 +1,11 @@
 """Phần chung cho các nguồn tự quét: quét mới trước, rồi lùi về quá khứ, nhớ 2 mốc."""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 
-from ..db import CSDL, LOAI, MOI
-from .nhan import diem_so_bo, gan_nhan, qua_loc_do_dai
+from ..db import CSDL, DA_TAI, GAN_GIONG, LOAI, LOI, MOI
+from .nhan import diem_so_bo, gan_nhan, la_giao_thong, qua_loc_do_dai
 
 
 class HetHanMucNguon(Exception):
@@ -45,6 +46,12 @@ def luu_clip(csdl: CSDL, cfg: dict, c: ClipTimThay, kq: KetQuaQuet, tu_khoa: str
         kq.loai += 1
         return None
     nhan, ly_do = gan_nhan(cfg, c.tieu_de, c.mo_ta, c.nguoi_dang, c.quoc_gia)
+    if nhan != "do" and cach_vao == "tu_quet" and c.them.get("loai_vi"):
+        nhan, ly_do = "do", c.them["loai_vi"]
+    if nhan != "do" and cach_vao == "tu_quet":
+        ok, ly = la_giao_thong(cfg, c.tieu_de, c.mo_ta, " ".join(c.them.get("the") or []))
+        if not ok:
+            nhan, ly_do = "do", ly
     trang_thai = LOAI if nhan == "do" else MOI
     if nhan == "do":
         kq.loai += 1
@@ -56,6 +63,26 @@ def luu_clip(csdl: CSDL, cfg: dict, c: ClipTimThay, kq: KetQuaQuet, tu_khoa: str
         nhan=nhan, ly_do_nhan=ly_do, trang_thai=trang_thai, cach_vao=cach_vao, tu_khoa=tu_khoa,
         diem_so_bo=diem_so_bo(c.luot_xem, c.ngay_dang), them=c.them,
     )
+
+
+def loc_lai(csdl: CSDL, cfg: dict) -> int:
+    """Áp lại bộ lọc giao thông cho clip tự quét chưa phân tích (mới, đã tải, lỗi). Trả số clip bị loại."""
+    so = 0
+    for c in csdl.conn.execute(
+        "SELECT id, tieu_de, mo_ta, them FROM clip WHERE cach_vao='tu_quet' AND trang_thai IN (?,?,?,?)",
+        (MOI, DA_TAI, LOI, GAN_GIONG),
+    ).fetchall():
+        try:
+            the = " ".join((json.loads(c["them"] or "{}") or {}).get("the") or [])
+        except (TypeError, ValueError):
+            the = ""
+        ok, ly = la_giao_thong(cfg, c["tieu_de"] or "", c["mo_ta"] or "", the)
+        if not ok:
+            csdl.sua_clip(c["id"], trang_thai=LOAI, nhan="do", ly_do_nhan=ly)
+            so += 1
+    if so:
+        csdl.ghi("LOC", f"lọc lại: loại {so} clip không phải giao thông")
+    return so
 
 
 class NguonTuQuet:

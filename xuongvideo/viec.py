@@ -26,8 +26,11 @@ def _engine_giong(cfg):
 
 # ---------- các việc: hàm(csdl, cfg, ct, bao, **tham_so) ----------
 def v_quet(csdl, cfg, ct, bao, nguon=None):
-    from .sources.chung import HetHanMucNguon
+    from .sources.chung import HetHanMucNguon, loc_lai
     ct.kiem_tra()
+    so = loc_lai(csdl, cfg)
+    if so:
+        bao(f"Lọc lại hàng đợi: loại {so} clip không phải giao thông")
     ds = []
     if cfg["nguon"]["youtube"]["bat"] and nguon in (None, "youtube"):
         from .sources.youtube import YouTube
