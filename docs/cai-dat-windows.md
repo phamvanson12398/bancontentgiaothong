@@ -29,7 +29,20 @@ cd bancontentgiaothong
 
 Repo là riêng tư nên Git sẽ mở cửa sổ đăng nhập GitHub.
 
-## 3. Tạo môi trường Python
+## 3. Tạo môi trường Python riêng
+
+Tool có môi trường Python riêng ở thư mục `.venv` trong thư mục tool. Thư viện chỉ cài vào đó, không đụng tới Python chung của máy hay các tool khác, nên không xung đột.
+
+**Cách dễ:** bấm đúp **`cai_dat.bat`**. File này:
+- tìm Python 3.12 (hoặc 3.11) và tạo `.venv`;
+- cài mọi thư viện trong `requirements.txt` vào `.venv`;
+- tạo `config.toml` nếu chưa có.
+
+Chạy lại bao nhiêu lần cũng được. Muốn làm lại từ đầu: xoá thư mục `.venv` rồi bấm đúp `cai_dat.bat`.
+
+`chay_giao_dien.bat` cũng tự làm việc này: chưa có `.venv` thì tự tạo; sau `git pull` mà danh sách thư viện đổi thì tự cập nhật.
+
+**Cách gõ lệnh (nếu muốn):**
 
 ```powershell
 py -3.12 -m venv .venv
@@ -43,7 +56,7 @@ Nếu báo lỗi "running scripts is disabled", chạy một lần lệnh sau r�
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-Mỗi lần mở PowerShell mới để dùng tool, chạy lại `.venv\Scripts\Activate.ps1`.
+Mỗi lần mở PowerShell mới để gõ lệnh `python -m xuongvideo ...`, chạy lại `.venv\Scripts\Activate.ps1` trước. Dùng file `.bat` thì không cần.
 
 ## 4. Khởi tạo và điền key YouTube
 
@@ -170,6 +183,10 @@ python -m xuongvideo kich-ban duyet 1
 
 ### Cài (một lần, cần card NVIDIA)
 
+Cách dễ: mở PowerShell trong thư mục tool, chạy `.\cai_dat.bat gpu`. PyTorch và OmniVoice được cài vào `.venv` của tool.
+
+Hoặc gõ tay (đã kích hoạt `.venv`):
+
 ```powershell
 pip install torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --extra-index-url https://download.pytorch.org/whl/cu128
 pip install omnivoice
@@ -264,6 +281,8 @@ Trình duyệt tự mở `http://127.0.0.1:8765/`. Để cửa sổ đen mở su
 **Tải Dailymotion báo "The extractor is attempting impersonation, but none of these impersonate targets are available"**
 
 yt-dlp cần thêm thư viện `curl_cffi` để tải Dailymotion. Tắt tool, rồi chạy trong thư mục tool:
+
+Cách dễ nhất: bấm đúp `cai_dat.bat` (cài lại đủ thư viện vào `.venv`). Hoặc:
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -U "yt-dlp[default,curl-cffi]"
