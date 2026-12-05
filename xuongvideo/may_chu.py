@@ -14,8 +14,14 @@ from urllib.parse import parse_qs, urlparse
 from .db import CSDL
 from .pause import CongTacDung
 from .sources.link_tay import them_link
+from .sources.youtube import KHOA_KEY, lay_key
 
 TRANG_WEB = Path(__file__).parent / "web" / "index.html"
+
+
+
+def _che_key(key: str) -> str:
+    return (key[:4] + "…" + key[-4:]) if len(key) > 10 else ("đã nhập" if key else "")
 
 
 def bookmarklet(cong: int) -> str:
@@ -92,6 +98,7 @@ def tao_may_chu(cfg: dict, duong_db, cong: int | None = None, bo_chay=None) -> T
                     "ai": ten_ai(cfg, csdl), "ai_hom_nay": {"lan": r[0], "vao": r[1] or 0, "ra": r[2] or 0},
                     "moc_quet": [dict(x) for x in csdl.conn.execute("SELECT * FROM moc_quet ORDER BY nguon")],
                     "bookmarklet": bookmarklet(self.server.server_address[1]),
+                    "youtube_key": _che_key(lay_key(cfg, csdl)), "youtube_key_tu_web": bool(csdl.doc(KHOA_KEY)),
                 })
             if duong == "/api/clip":
                 sql, ts = "SELECT id, nen_tang, tieu_de, nguoi_dang, ngay_dang, do_dai, luot_xem, nhan, ly_do_nhan, trang_thai, cach_vao, vai, diem_ai, trung_voi, file_video, url FROM clip", []
@@ -187,6 +194,12 @@ def tao_may_chu(cfg: dict, duong_db, cong: int | None = None, bo_chay=None) -> T
                 ct = CongTacDung(csdl)
                 ok = ct.tiep_tuc(tao_ai(cfg, csdl=csdl).thu)
                 return self._json({"ok": ok, "thong_bao": "Chạy tiếp được rồi" if ok else "AI vẫn chưa dùng được, tool vẫn dừng"})
+            if duong == "/api/youtube-key":
+                key = str(d.get("key", "")).strip()
+                if key and (len(key) < 20 or " " in key):
+                    return self._json({"loi": "Key không đúng dạng (key YouTube dài khoảng 39 ký tự, bắt đầu bằng AIza)"}, 400)
+                csdl.dat(KHOA_KEY, key)
+                return self._json({"ok": True, "thong_bao": "Đã lưu key YouTube" if key else "Đã xoá key trên giao diện, dùng key trong config.toml"})
             if duong == "/api/doi-ai":
                 if d.get("ten") not in ("antigravity_cli", "claude_cli", "gia"):
                     return self._json({"loi": "AI không hợp lệ"}, 400)

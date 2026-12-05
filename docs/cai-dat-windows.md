@@ -56,7 +56,7 @@ Lấy key YouTube (miễn phí):
 1. Vào console.cloud.google.com, tạo một project.
 2. Tìm "YouTube Data API v3", bấm **Enable**.
 3. Vào **Credentials** → **Create credentials** → **API key**.
-4. Dán key vào dòng `api_key = ""` trong `config.toml`, lưu lại.
+4. Mở giao diện web, vào trang **Cài đặt** → ô **Key YouTube**, dán key rồi bấm **Lưu**. (Hoặc dán vào dòng `api_key = ""` trong `config.toml`. Key nhập trên giao diện được ưu tiên.)
 
 Trong `config.toml` bạn cũng sửa được từ khóa tìm kiếm, độ dài clip, danh sách chủ bản quyền, chọn AI.
 
@@ -259,6 +259,20 @@ Trình duyệt tự mở `http://127.0.0.1:8765/`. Để cửa sổ đen mở su
 - **Khi AI hết lượt:** một dải đỏ hiện trên mọi trang, ghi AI nào hết lượt và clip nào đang dở (đã lưu). Bấm **Tiếp tục** khi đã có lượt lại, hoặc **Chuyển sang Claude/Antigravity** để làm tiếp bằng AI kia. Lúc dải đỏ còn hiện thì tool không nhận việc mới.
 - AI chọn trên giao diện được nhớ lại, và các lệnh dòng lệnh cũng dùng AI đó (trừ khi gõ `--ai`).
 
-## 11. Báo lỗi
+## 11. Lỗi hay gặp
+
+**Tải Dailymotion báo "The extractor is attempting impersonation, but none of these impersonate targets are available"**
+
+yt-dlp cần thêm thư viện `curl_cffi` để tải Dailymotion. Tắt tool, rồi chạy trong thư mục tool:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -U "yt-dlp[default,curl-cffi]"
+```
+
+Mở lại tool, vào **Nguồn clip** → bấm **Tải lại clip lỗi** (hoặc `python -m xuongvideo tai --thu-lai-loi`). Từ bản này, gặp lỗi đó tool dừng ngay và giữ clip trong hàng đợi, không đánh dấu hỏng cả loạt nữa.
+
+**Nhiều clip tải lỗi vì đã bị xoá hoặc để riêng tư:** bình thường, tool bỏ qua và tải clip tiếp theo.
+
+## 12. Báo lỗi
 
 Gửi cho mình lệnh đã gõ và khoảng 10 dòng cuối của lỗi là đủ.

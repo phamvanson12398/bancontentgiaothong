@@ -153,7 +153,7 @@ async nguon(){
   const gan = await api("/api/clip?trang_thai=gan_giong");
   const ds = await api("/api/clip?gioi_han=60");
   return `<div class="hang" style="justify-content:space-between"><div><h1>Nguồn clip</h1><p class="mo-ta">Tự quét YouTube và Dailymotion, mới trước. Clip đã làm tự bỏ qua.</p></div>
-    <button class="chinh" onclick="viec('quet')">Quét ngay</button></div>
+    <div class="hang"><button onclick="viec('tai_lai_loi')">Tải lại clip lỗi</button><button class="chinh" onclick="viec('quet')">Quét ngay</button></div></div>
   <div class="the"><h2>Gửi link tay</h2><div class="hang"><input id="link" style="flex:1;min-width:300px" placeholder="Dán link Reddit, TikTok, Instagram, Facebook, X..."><button onclick="themLink()">Thêm</button></div>
     <p class="mo-ta">Nút trên trình duyệt: kéo nút này lên thanh dấu trang, khi xem clip thì bấm để gửi sang tool:
     <a href="${esc(d.bookmarklet)}" style="display:inline-block;padding:4px 12px;background:var(--xanh);color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Gửi sang tool</a></p></div>
@@ -233,7 +233,10 @@ async "cai-dat"(){
   const lua = (ten, lenh) => `<label class="the" style="cursor:pointer;${ai===ten?'border:2px solid var(--xanh);background:#F5F8FF':''}">
       <div class="hang"><input type="radio" name="ai" ${ai===ten?'checked':''} onchange="chonAi('${ten}')"><b style="font-size:16px">${TEN_AI[ten]}</b>${ai===ten?pill(["Đang dùng","n-lam"]):""}</div>
       <p class="mo-ta">Lệnh gọi: <code>${lenh}</code></p><button class="nho" onclick="event.preventDefault();viec('thu_ai',{ten:'${ten}'})">Kiểm tra</button></label>`;
-  return `<div><h1>Cài đặt</h1><p class="mo-ta">Các cài đặt khác (key YouTube, từ khóa, giọng, ngưỡng điểm) sửa trong file config.toml.</p></div>
+  return `<div><h1>Cài đặt</h1><p class="mo-ta">Các cài đặt khác (từ khóa, giọng, ngưỡng điểm) sửa trong file config.toml.</p></div>
+  <div class="the"><h2>Key YouTube</h2>
+    <p class="mo-ta">Key YouTube Data API v3, tạo miễn phí trong Google Cloud Console. ${TRANG_THAI.youtube_key ? `Đang dùng: <code>${esc(TRANG_THAI.youtube_key)}</code> (${TRANG_THAI.youtube_key_tu_web ? "nhập trên giao diện" : "từ config.toml"})` : "<b style='color:#D92D20'>Chưa có key, tool chưa quét YouTube được.</b>"}</p>
+    <div class="hang"><input id="yt-key" type="password" autocomplete="off" style="flex:1;min-width:300px" placeholder="Dán key, dạng AIza..."><button class="chinh" onclick="luuKey()">Lưu</button>${TRANG_THAI.youtube_key_tu_web ? `<button onclick="luuKey(true)">Xoá</button>` : ""}</div></div>
   <div class="the"><h2>AI phân tích video</h2><p class="mo-ta">Chọn 1 trong 2. Khi AI đang dùng hết lượt, tool dừng và không tự đổi AI.</p>
     <div class="luoi l2">${lua("antigravity_cli","agy -p")}${lua("claude_cli","claude -p --output-format json")}</div></div>
   <div class="the"><h2>Nhật ký</h2><div id="nhat-ky"></div></div>`;
@@ -269,6 +272,11 @@ async function suaTay(id, so){
   const vi = prompt("Nghĩa tiếng Việt (có thể bỏ trống):") || null;
   const d = await api("/api/kich-ban/sua-tay", {id, so, ko, vi});
   baoNhanh(d.loi?.length ? "Chưa lưu: " + d.loi.join("; ") : "Đã lưu"); veTrang();
+}
+async function luuKey(xoa){
+  const key = xoa ? "" : $("#yt-key").value.trim();
+  if(!xoa && !key){ baoNhanh("Chưa dán key"); return; }
+  const d = await api("/api/youtube-key", {key}); baoNhanh(d.thong_bao || d.loi); await capNhat(); veTrang();
 }
 async function chonAi(ten){ await api("/api/doi-ai", {ten}); await capNhat(); veTrang(); }
 

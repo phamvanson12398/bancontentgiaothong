@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from ..db import CSDL, DA_TAI, GAN_GIONG, LOI, MOI, TRUNG
@@ -13,7 +14,7 @@ def tai_video(url: str, thu_muc: Path) -> tuple[Path, dict]:
 
     thu_muc.mkdir(parents=True, exist_ok=True)
     opts = {
-        "quiet": True, "noplaylist": True,
+        "quiet": True, "noplaylist": True, "no_color": True, "noprogress": True,
         "format": "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b",
         "merge_output_format": "mp4",
         "outtmpl": str(thu_muc / "video.%(ext)s"),
@@ -35,6 +36,34 @@ def tai_video(url: str, thu_muc: Path) -> tuple[Path, dict]:
     return files[0], info
 
 
+class ThieuThuVien(RuntimeError):
+    """Lỗi do máy thiếu thư viện: clip không có lỗi, không đánh dấu hỏng."""
+
+
+_MAU_MAU = re.compile(r"\x1b\[[0-9;]*m|\[0;\d+m|\[0m")
+
+
+def lam_sach_loi(e: Exception) -> str:
+    return _MAU_MAU.sub("", str(e)).replace("ERROR: ", "").strip()
+
+
+def phan_loai_loi(e: Exception) -> Exception:
+    chu = lam_sach_loi(e)
+    if "impersonat" in chu.lower():
+        return ThieuThuVien(
+            "yt-dlp cần thư viện curl_cffi để tải nguồn này (Dailymotion). Chạy: "
+            'pip install -U "yt-dlp[default,curl-cffi]" rồi bấm "Tải lại clip lỗi".'
+        )
+    return RuntimeError(chu)
+
+
+def dat_lai_loi(csdl: CSDL) -> int:
+    """Đưa clip tải lỗi (chưa có file) về hàng đợi để tải lại."""
+    cur = csdl.conn.execute("UPDATE clip SET trang_thai=? WHERE trang_thai=? AND (file_video IS NULL OR file_video='')", (MOI, LOI))
+    csdl.conn.commit()
+    return cur.rowcount
+
+
 def tai_hang_doi(csdl: CSDL, cfg: dict, gioi_han: int = 20, tai=tai_video, van_tay=tinh_van_tay, bao=print) -> dict:
     """Tải các clip mới (mới đăng trước). Trùng clip đã có thì đánh dấu bỏ qua."""
     goc = Path(cfg["chung"]["thu_muc_du_lieu"]) / "clip"
@@ -46,10 +75,17 @@ def tai_hang_doi(csdl: CSDL, cfg: dict, gioi_han: int = 20, tai=tai_video, van_t
             do_dai = float(info.get("duration") or c["do_dai"] or 0)
             vt = van_tay(f, do_dai) if do_dai > 0 else None
         except Exception as e:
+            e = phan_loai_loi(e)
+            if isinstance(e, ThieuThuVien):
+                # Lỗi của máy, không phải của clip: giữ clip trong hàng đợi, dừng cả lượt
+                csdl.ghi("TAI", str(e))
+                bao(f"  DỪNG TẢI: {e}")
+                dem["dung"] = str(e)
+                break
             csdl.sua_clip(c["id"], trang_thai=LOI)
             csdl.ghi("TAI", f"clip {c['id']} lỗi: {e}")
             dem["loi"] += 1
-            bao(f"  Lỗi tải clip {c['id']}: {str(e)[:120]}")
+            bao(f"  Lỗi tải clip {c['id']}: {str(e)[:160]}")
             continue
         ket_luan, giong = (None, None)
         if vt:

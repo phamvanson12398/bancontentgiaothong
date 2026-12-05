@@ -75,7 +75,12 @@ def lenh_tai(cfg, a):
 
     csdl, ct = _mo(cfg)
     ct.kiem_tra()
+    if a.thu_lai_loi:
+        from .media.tai import dat_lai_loi
+        print(f"Đưa {dat_lai_loi(csdl)} clip lỗi về hàng đợi.")
     d = tai_hang_doi(csdl, cfg, a.so)
+    if d.get("dung"):
+        print("DỪNG:", d["dung"])
     print(f"Đã tải {d['da_tai']}, trùng {d['trung']}, gần giống (chờ bạn xem) {d['gan_giong']}, lỗi {d['loi']}")
 
 
@@ -334,6 +339,7 @@ def main(argv=None):
     t.set_defaults(f=lenh_them)
     d = sp.add_parser("tai", help="tải clip mới và kiểm tra trùng")
     d.add_argument("--so", type=int, default=20, help="tải tối đa bao nhiêu clip")
+    d.add_argument("--thu-lai-loi", action="store_true", help="đưa clip tải lỗi về hàng đợi rồi tải lại")
     d.set_defaults(f=lenh_tai)
     for ten in ("giao-dien", "may-chu"):
         m = sp.add_parser(ten, help="mở giao diện web (kèm nút 'Gửi sang tool')")

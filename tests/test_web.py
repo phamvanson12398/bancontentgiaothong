@@ -69,3 +69,17 @@ def test_khong_cho_mo_file_ngoai_thu_muc(may, tmp_path):
     ngoai = tmp_path.parent / "bi_mat.txt"
     ngoai.write_text("x")
     assert may("/file?p=" + str(ngoai))[0] == 403
+
+
+def test_nhap_key_youtube(may, cfg, csdl):
+    from xuongvideo.sources.youtube import YouTube
+    cfg["nguon"]["youtube"]["api_key"] = ""
+    assert _j(may("/api/trang-thai"))["youtube_key"] == ""
+    assert may("/api/youtube-key", {"key": "ngan"})[0] == 400
+    key = "AIzaSyD-abcdefghijklmnopqrstuvwxyz12345"
+    assert may("/api/youtube-key", {"key": key})[0] == 200
+    d = _j(may("/api/trang-thai"))
+    assert d["youtube_key"] == "AIza…2345" and d["youtube_key_tu_web"] and key not in json.dumps(d)
+    assert YouTube(cfg, csdl).key == key
+    may("/api/youtube-key", {"key": ""})
+    assert YouTube(cfg, csdl).key == ""

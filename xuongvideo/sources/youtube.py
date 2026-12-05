@@ -21,17 +21,25 @@ def doi_do_dai(iso: str | None) -> float | None:
     return float(d * 86400 + h * 3600 + mi * 60 + s)
 
 
+KHOA_KEY = "youtube_api_key"
+
+
+def lay_key(cfg, csdl) -> str:
+    """Key nhập trên giao diện (lưu trong SQLite) được ưu tiên hơn config.toml."""
+    return ((csdl.doc(KHOA_KEY) if csdl else None) or cfg["nguon"]["youtube"].get("api_key") or "").strip()
+
+
 class YouTube(NguonTuQuet):
     ten = "youtube"
 
     def __init__(self, cfg, csdl, phien: requests.Session | None = None):
         super().__init__(cfg, csdl)
-        self.key = cfg["nguon"]["youtube"]["api_key"]
+        self.key = lay_key(cfg, csdl)
         self.phien = phien or requests.Session()
 
     def _get(self, duong: str, **tham_so) -> dict:
         if not self.key:
-            raise HetHanMucNguon("chưa nhập api_key YouTube trong config.toml")
+            raise HetHanMucNguon("chưa nhập key YouTube (trang Cài đặt hoặc config.toml)")
         r = self.phien.get(f"{API}/{duong}", params={**tham_so, "key": self.key}, timeout=30)
         if r.status_code == 403 and "quota" in r.text.lower():
             raise HetHanMucNguon("hết hạn mức API YouTube hôm nay")

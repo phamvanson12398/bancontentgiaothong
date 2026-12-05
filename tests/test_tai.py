@@ -59,3 +59,25 @@ def test_nut_gui_sang_tool(cfg, csdl, monkeypatch):
     r = urllib.request.urlopen(f"http://127.0.0.1:{cong}/gui?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Fa%2Fcomments%2Fabc%2F").read().decode()
     assert "Đã thêm" in r and "window.close" in r
     srv.shutdown()
+
+
+def test_thieu_curl_cffi_khong_danh_dau_hong(cfg, csdl):
+    from xuongvideo.db import LOI, MOI
+    from xuongvideo.media.tai import dat_lai_loi
+    for i in range(3):
+        luu_clip(csdl, cfg, ClipTimThay("dailymotion", f"x{i}", f"https://www.dailymotion.com/video/x{i}", tieu_de=f"c{i}", do_dai=30), KetQuaQuet())
+
+    def tai_loi(url, thu_muc):
+        raise RuntimeError("\x1b[0;31mERROR:\x1b[0m [dailymotion] x0: The extractor is attempting impersonation, but none of these impersonate targets are available")
+
+    bao = []
+    d = tai_hang_doi(csdl, cfg, 10, tai=tai_loi, bao=bao.append)
+    assert "curl_cffi" in d["dung"] and d["loi"] == 0 and "\x1b" not in bao[-1]
+    assert csdl.dem_theo_trang_thai().get(MOI) == 3
+
+    def tai_hong(url, thu_muc):
+        raise RuntimeError("\x1b[0;31mERROR:\x1b[0m video removed")
+
+    d = tai_hang_doi(csdl, cfg, 10, tai=tai_hong, bao=bao.append)
+    assert d["loi"] == 3 and "\x1b" not in bao[-1] and "[0;31m" not in bao[-1]
+    assert dat_lai_loi(csdl) == 3 and csdl.dem_theo_trang_thai().get(MOI) == 3

@@ -52,6 +52,14 @@ def v_tai(csdl, cfg, ct, bao, so=20):
     ct.kiem_tra()
     d = tai_hang_doi(csdl, cfg, int(so), bao=bao)
     bao(f"Đã tải {d['da_tai']}, trùng {d['trung']}, gần giống {d['gan_giong']}, lỗi {d['loi']}")
+    if d.get("dung"):
+        raise RuntimeError(d["dung"])
+
+
+def v_tai_lai_loi(csdl, cfg, ct, bao, so=20):
+    from .media.tai import dat_lai_loi
+    bao(f"Đưa {dat_lai_loi(csdl)} clip lỗi về hàng đợi, tải lại...")
+    v_tai(csdl, cfg, ct, bao, so)
 
 
 def v_phan_tich(csdl, cfg, ct, bao, so=10):
@@ -124,7 +132,7 @@ def v_thu_ai(csdl, cfg, ct, bao, ten=None):
 
 
 VIEC = {
-    "quet": ("Quét nguồn", v_quet), "tai": ("Tải clip", v_tai), "phan_tich": ("Phân tích", v_phan_tich),
+    "quet": ("Quét nguồn", v_quet), "tai": ("Tải clip", v_tai), "tai_lai_loi": ("Tải lại clip lỗi", v_tai_lai_loi), "phan_tich": ("Phân tích", v_phan_tich),
     "viet_kich_ban": ("Viết kịch bản", v_viet_kich_ban), "sua_cau": ("Sửa câu", v_sua_cau),
     "tao_mau": ("Tạo mẫu giọng", v_tao_mau), "chon_mau": ("Lưu hồ sơ giọng", v_chon_mau),
     "doc": ("Đọc giọng", v_doc), "dung": ("Dựng video", v_dung), "thu_ai": ("Kiểm tra AI", v_thu_ai),
