@@ -9,6 +9,7 @@ title Xuong video - cai dat moi truong
 
 if exist ".venv\Scripts\python.exe" goto co_venv
 
+:tao_venv
 echo Dang tao moi truong rieng .venv ...
 set "PYGOC="
 py -3.12 -c "import sys" >nul 2>&1 && set "PYGOC=py -3.12"
@@ -27,6 +28,27 @@ if errorlevel 1 goto loi
 set "PY=.venv\Scripts\python.exe"
 echo Dung Python: %PY%
 "%PY%" --version
+
+rem .venv tao do dang (thieu pip) thi sua; sua khong duoc thi tao lai tu dau
+"%PY%" -m pip --version >nul 2>&1
+if not errorlevel 1 goto co_pip
+echo .venv chua co pip, dang cai pip...
+"%PY%" -m ensurepip --upgrade --default-pip
+"%PY%" -m pip --version >nul 2>&1
+if not errorlevel 1 goto co_pip
+echo Thu tai pip tu bootstrap.pypa.io ...
+curl -sSL https://bootstrap.pypa.io/get-pip.py -o ".venv\get-pip.py"
+if exist ".venv\get-pip.py" "%PY%" ".venv\get-pip.py" --disable-pip-version-check
+"%PY%" -m pip --version >nul 2>&1
+if not errorlevel 1 goto co_pip
+if defined DA_TAO_LAI goto loi_pip
+echo Khong sua duoc, xoa .venv va tao lai...
+set "DA_TAO_LAI=1"
+rmdir /s /q .venv
+if exist ".venv" goto loi_xoa
+goto tao_venv
+
+:co_pip
 
 echo.
 echo Dang cai thu vien (lan dau mat vai phut)...
@@ -53,6 +75,16 @@ if /i not "%~1"=="gpu" echo Can giong doc OmniVoice: chay "cai_dat.bat gpu" (mot
 if /i "%~2"=="im" exit /b 0
 pause
 exit /b 0
+
+:loi_pip
+echo [LOI] Python cua may khong tao duoc pip trong .venv.
+echo       Cai lai Python: winget install -e --id Python.Python.3.12
+echo       (luc cai nho chon "pip"), roi xoa thu muc .venv va chay lai file nay.
+goto loi
+
+:loi_xoa
+echo [LOI] Khong xoa duoc .venv (co the tool dang chay). Dong het cua so tool roi chay lai.
+goto loi
 
 :loi
 echo.
