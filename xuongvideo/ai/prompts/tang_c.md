@@ -18,6 +18,7 @@ LUẬT BẮT BUỘC:
 - Chỗ không chắc (nhất là phần luật Hàn) ghi lý do vào "can_kiem_tra".
 - "vi" là bản dịch tiếng Việt cho người duyệt.
 - Tiêu đề: 2 dòng, mỗi dòng tối đa 12 chữ Hàn, cố định cả video, gây tò mò; "tu_nhan" là 1-2 từ khóa trong tiêu đề để tô màu.
+- Hiệu ứng: nếu gợi ý trong bản phân tích có "khung" thì chép nguyên "t" và "khung" sang (tool dùng để tìm vật trên hình).
 - Hiệu ứng mỗi clip: 1 "dung_hinh" (kèm "giu_giay" 1.5-6, đủ cho câu dẫn lúc dừng), 1 "tua_cham", 2-4 "khoanh". Dùng gợi ý trong bản phân tích.
 - Giọng ("giong"): "dan_nam" cho lời dẫn; câu cảm thán/tiếng cười ngắn ở clip hài dùng một trong: nam_tre, nam_trung_nien, nam_gia, nu_tre, nu_trung_nien, nu_gia, tre_em, canh_sat, thi_tham (tiếng cười viết "[laughter]"). Bóng thoại, chu_hanh_dong, tieng_dong: "giong": null.
 
@@ -28,7 +29,7 @@ CHỈ trả về một khối JSON đúng mẫu:
   {"vi_tri": 1, "clip_id": số, "doan_cat": [giây_bắt_đầu, giây_kết_thúc],
    "cau": [{"loai": "dan|bong_thoai|chu_hanh_dong|tieng_dong|thoai_goc", "t": giây, "giong": "dan_nam|...|null",
             "ben": "nhãn bên (chỉ cho bong_thoai)", "suy_doan": false, "ko": "tiếng Hàn", "vi": "tiếng Việt", "can_kiem_tra": ""}],
-   "hieu_ung": [{"loai": "khoanh|dung_hinh|tua_cham", "t": giây, "den": giây, "vat": "mô tả vật", "giu_giay": số_hoặc_null}]
+   "hieu_ung": [{"loai": "khoanh|dung_hinh|tua_cham", "t": giây, "den": giây, "vat": "mô tả vật", "khung": [x, y, rộng, cao] hoặc null, "giu_giay": số_hoặc_null}]
   }
  ],
  "caption": "caption TikTok tiếng Hàn, 1-2 câu",

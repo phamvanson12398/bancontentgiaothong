@@ -72,3 +72,12 @@ nu_gia = "female, elderly, low pitch"
 tre_em = "child, high pitch"
 canh_sat = "male, middle-aged, low pitch"
 thi_tham = "male, young adult, whisper"
+
+[dung]
+fps = 30
+crf = 20                          # chất lượng video (nhỏ hơn = nét hơn, file to hơn)
+preset = "medium"                 # ultrafast | veryfast | medium
+nhac_nen = ""                     # đường dẫn file nhạc nền (mp3/wav) nếu có; để trống = không nhạc
+am_luong_nhac = 0.12
+am_luong_goc_khi_doc = 0.2        # tiếng gốc hạ xuống còn 20% khi có lời dẫn
+tu_dong_lam_mo_mat = false        # tự tìm mặt người bằng OpenCV để làm mờ (có thể nhận nhầm)

@@ -18,7 +18,7 @@ from .media import khung_hinh, loi_thoai
 from .pause import CongTacDung, DangTamDung
 
 PB_A = "A1"   # đổi phiên bản khi sửa lời nhắc; kết quả cũ vẫn giữ
-PB_B = "B1"
+PB_B = "B2"  # B2: thêm "khung" (hộp quanh vật) cho hiệu ứng và che mờ
 THU_MUC_NHAC = Path(__file__).parent / "ai" / "prompts"
 
 

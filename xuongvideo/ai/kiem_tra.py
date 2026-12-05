@@ -28,6 +28,11 @@ def kiem_tra_a(d, do_dai: float) -> list[str]:
     return loi
 
 
+def khung_hop_le(k) -> bool:
+    return (isinstance(k, list) and len(k) == 4 and all(_so(v) and 0 <= v <= 1 for v in k)
+            and k[2] > 0 and k[3] > 0 and k[0] + k[2] <= 1.01 and k[1] + k[3] <= 1.01)
+
+
 def _thoi_gian_hop_le(t, do_dai: float) -> bool:
     return _so(t) and -0.5 <= t <= do_dai + 0.5
 
@@ -71,6 +76,8 @@ def kiem_tra_b(d, do_dai: float) -> list[str]:
         for i, x in enumerate(v):
             if not isinstance(x, dict) or x.get("loai") not in hop or not _thoi_gian_hop_le(x.get("t"), do_dai):
                 loi.append(f"{ten}[{i}] cần 'loai' trong {sorted(hop)} và 't' hợp lệ")
+            elif x.get("khung") is not None and not khung_hop_le(x["khung"]):
+                loi.append(f"{ten}[{i}].khung phải là [x, y, rộng, cao] trong 0-1")
     for k in ("logo", "khong_chac"):
         if not isinstance(d.get(k, []), list):
             loi.append(f"'{k}' phải là danh sách")

@@ -134,7 +134,13 @@ def _moi_cau(d):
 
 
 def danh_so(d: dict) -> dict:
+    from .ai.kiem_tra import khung_hop_le
+
     for cl in d["clip"]:
+        for h in cl.get("hieu_ung") or []:
+            if h.get("khung") is not None and not khung_hop_le(h["khung"]):
+                h["khung"] = None  # hộp sai thì bỏ, tool sẽ không khoanh được vật đó
+
         for i, c in enumerate(cl["cau"], 1):
             c["so"] = f"{cl['vi_tri']}.{i}"
     return d

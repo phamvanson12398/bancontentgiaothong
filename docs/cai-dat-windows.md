@@ -5,6 +5,7 @@
 - **Giai đoạn 2:** AI phân tích từng clip (sàng lọc rồi phân tích đầy đủ), Whisper nghe lời thoại.
 - **Giai đoạn 3:** ghép bộ 3 clip (duyệt 1), viết kịch bản tiếng Hàn kèm nghĩa tiếng Việt (duyệt 2).
 - **Giai đoạn 4:** giọng đọc OmniVoice: tạo giọng kênh và dàn diễn viên, đọc từng câu, Whisper nghe lại, khớp thời gian.
+- **Giai đoạn 5:** dựng video 9:16 (tiêu đề, khung 1:1 có lia, phụ đề, bóng thoại, 7 hiệu ứng, làm mờ, trộn âm), xuất MP4 + thư mục CapCut + caption.
 
 Mọi lệnh dưới đây gõ trong **PowerShell**.
 
@@ -202,6 +203,37 @@ python -m xuongvideo doc 1
 - Tắt giữa chừng rồi chạy lại: câu đã đọc không đọc lại. Sửa câu nào trong kịch bản thì chỉ câu đó được đọc lại.
 - AI hết lượt thì việc đọc giọng cũng dừng theo, như các bước khác.
 
-## 9. Báo lỗi
+## 9. Dựng video (giai đoạn 5)
+
+Cần đã duyệt kịch bản và đã chạy `doc` (đọc giọng).
+
+```powershell
+python -m xuongvideo dung 1 --den 30
+python -m xuongvideo dung 1
+```
+
+- `--den 30`: dựng thử 30 giây đầu để xem nhanh (file `xem_thu.mp4`), không đánh dấu clip là đã dùng.
+- Không có `--den`: dựng cả video. Kết quả ở `du_lieu\xuat\video_kb_<số>\`:
+  - `video.mp4`: 1080×1920, nền trắng, âm lượng chuẩn TikTok (-14 LUFS);
+  - `capcut\`: 3 đoạn clip đã cắt, các file giọng, phụ đề `loi_dan.srt` để sửa tiếp trong CapCut nếu muốn;
+  - `caption.txt`: caption, hashtag và danh sách nguồn (để bạn lưu, không đăng).
+- Dựng xong, 3 clip được đánh dấu "đã dùng": các lần quét sau sẽ bỏ qua, kể cả khi clip đó bị đăng lại ở nơi khác.
+
+Những gì tool làm trong video:
+- Tiêu đề 2 dòng cố định (dòng 1 đỏ, dòng 2 vàng viền đen, từ nhấn đổi màu), dòng "출처" nhỏ dưới video.
+- Khung vuông 1:1 lia theo vị trí AI chỉ, lia mượt.
+- Phụ đề lời dẫn (chữ trắng trên hộp đen), bóng thoại (viền màu theo bên, nhãn tên, 속마음 cho câu đoán ý), thoại gốc (chữ vàng), chú thích hành động (chữ đỏ nghiêng), chữ tiếng động.
+- Khoanh đỏ + mũi tên bám theo vật, có tiếng "pop".
+- Dừng hình: chớp trắng, tiếng chụp ảnh, phóng to vào vật, vòng nét đứt, nhãn "일시정지".
+- Tua lại 0.5x với nhãn "◀◀ 다시 보기 0.5x".
+- Làm mờ mịn biển số/mặt (bám theo vật), dải mờ che phụ đề nước ngoài.
+- Chuyển clip bằng tiếng whoosh và phóng nhanh.
+- Âm thanh: tiếng gốc tự hạ khi có lời dẫn, tắt khi dừng hình/tua; nhạc nền nếu bạn điền `nhac_nen` trong `config.toml`.
+
+Tuỳ chọn trong `config.toml`, mục `[dung]`: `crf` (chất lượng), `preset` (tốc độ dựng), `nhac_nen`, `tu_dong_lam_mo_mat`.
+
+Nếu có cài `ultralytics` (`pip install ultralytics`), tool dùng YOLO để chỉnh hộp khoanh cho khớp xe/người chính xác hơn. Không cài vẫn chạy được.
+
+## 10. Báo lỗi
 
 Gửi cho mình lệnh đã gõ và khoảng 10 dòng cuối của lỗi là đủ.

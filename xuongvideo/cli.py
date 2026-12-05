@@ -240,6 +240,23 @@ def lenh_doc(cfg, a):
     print(f"File giọng: {Path(cfg['chung']['thu_muc_du_lieu']) / 'giong_doc' / f'kb_{a.kb}'}")
 
 
+def lenh_dung(cfg, a):
+    from .render.dung import Dung
+
+    csdl, ct = _mo(cfg)
+    ct.kiem_tra()
+    r = csdl.conn.execute("SELECT trang_thai FROM kich_ban WHERE id=?", (a.kb,)).fetchone()
+    if not r or r[0] != "da_duyet":
+        print(f"Kịch bản {a.kb} chưa có hoặc chưa duyệt.")
+        return
+    d = Dung(csdl, cfg, a.kb, ct)
+    print(f"Video dài {d.dtg.tong:.0f} giây.")
+    out = d.xuat(a.den)
+    print(f"\nXong: {out}")
+    if not a.den:
+        print(f"Thư mục cho CapCut và caption: {out.parent}")
+
+
 def lenh_may_chu(cfg, a):
     from .may_chu import tao_may_chu
 
@@ -344,6 +361,10 @@ def main(argv=None):
     dc.add_argument("kb", type=int)
     dc.add_argument("--ai", choices=["antigravity_cli", "claude_cli", "gia"], help="AI dùng để rút gọn câu quá dài")
     dc.set_defaults(f=lenh_doc)
+    du = sp.add_parser("dung", help="dựng video từ kịch bản đã duyệt và giọng đã đọc")
+    du.add_argument("kb", type=int)
+    du.add_argument("--den", type=float, help="chỉ dựng thử tới giây này (xem nhanh, không đánh dấu đã dùng)")
+    du.set_defaults(f=lenh_dung)
     sp.add_parser("trang-thai", help="xem tình hình").set_defaults(f=lenh_trang_thai)
     for ten, f, h in (("tiep-tuc", lenh_tiep_tuc, "bấm Tiếp tục sau khi đã xử lý hết lượt"), ("thu-ai", lenh_thu_ai, "gọi thử AI")):
         x = sp.add_parser(ten, help=h)
