@@ -117,7 +117,7 @@ def tim_mat(frame) -> list[tuple[int, int, int, int]]:
     return [tuple(map(int, r)) for r in _MAT.detectMultiScale(xam, 1.15, 6, minSize=(24, 24))]
 
 
-def lam_mo(frame, hop_px, do_manh: int = 0) -> None:
+def lam_mo(frame, hop_px, do_manh: int = 0, dai: bool = False) -> None:
     """Làm mờ mịn (Gaussian) một vùng, sửa tại chỗ. Mép vùng được làm mềm để không lộ khối."""
     h, w = frame.shape[:2]
     x, y, bw, bh = hop_px
@@ -129,6 +129,14 @@ def lam_mo(frame, hop_px, do_manh: int = 0) -> None:
     k = do_manh or (max(x1 - x0, y1 - y0) // 3) | 1
     mo = cv2.GaussianBlur(vung, (k, k), 0)
     mat_na = np.zeros(vung.shape[:2], np.float32)
-    cv2.ellipse(mat_na, ((x1 - x0) // 2, (y1 - y0) // 2), ((x1 - x0) // 2, (y1 - y0) // 2), 0, 0, 360, 1.0, -1)
-    mat_na = cv2.GaussianBlur(mat_na, (0, 0), max(2, pad / 2))[..., None]
+    if dai:  # dải che chữ: phủ kín chiều ngang, chỉ làm mềm mép trên/dưới
+        cao = y1 - y0
+        cot = np.zeros(cao, np.float32)
+        cot[pad // 2: max(pad // 2 + 1, cao - pad // 2)] = 1.0
+        cot = cv2.GaussianBlur(cot.reshape(-1, 1), (0, 0), max(2, pad / 3)).ravel()
+        mat_na[:] = cot[:, None]
+    else:
+        cv2.ellipse(mat_na, ((x1 - x0) // 2, (y1 - y0) // 2), ((x1 - x0) // 2, (y1 - y0) // 2), 0, 0, 360, 1.0, -1)
+        mat_na = cv2.GaussianBlur(mat_na, (0, 0), max(2, pad / 2))
+    mat_na = mat_na[..., None]
     frame[y0:y1, x0:x1] = (vung * (1 - mat_na) + mo * mat_na).astype(np.uint8)

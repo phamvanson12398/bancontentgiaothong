@@ -208,7 +208,7 @@ class Dung:
         for mo in self.mo:
             if mo["clip"] == v and mo["t"] <= ts <= mo["den"]:
                 x, y, bw, bh = hop_tai(mo["duong"], ts)
-                lam_mo(f, (int(x * w), int(y * h), int(bw * w), int(bh * h)), (51 if mo.get("dai") else 0))
+                lam_mo(f, (int(x * w), int(y * h), int(bw * w), int(bh * h)), 51 if mo.get("dai") else 0, bool(mo.get("dai")))
         if self.cfg["dung"].get("tu_dong_lam_mo_mat"):
             for hop in tim_mat(f):
                 lam_mo(f, hop)

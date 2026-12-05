@@ -113,7 +113,7 @@ def chu_hanh_dong(chu: str) -> LopPhu:
     for i, d in enumerate(dong):
         ve.text((anh.width / 2, 15 + i * 74 + 37), d, font=f, fill=DO, anchor="mm", stroke_width=5, stroke_fill=TRANG)
     nghieng = anh.transform(anh.size, Image.Transform.AFFINE, (1, 0.22, -0.11 * anh.height, 0, 1, 0), Image.Resampling.BICUBIC)
-    return LopPhu(nghieng, TRAI + 20, VIDEO_Y + 30)
+    return LopPhu(nghieng, TRAI + 20, VIDEO_Y + 110)  # dưới nhãn góc trái
 
 
 @lru_cache(maxsize=128)
